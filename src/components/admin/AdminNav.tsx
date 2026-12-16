@@ -83,9 +83,9 @@ export function AdminNav({ pendingCount, email }: { pendingCount: number; email?
       {/* Desktop sidebar */}
       <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-line bg-ink px-6 pb-6 pt-7 lg:flex">
         <Link href="/admin" aria-label="MIDNIGHT admin — applications" className="mb-2 flex items-center">
-          <Logo className="[&_img:first-child]:!h-7 [&_img:last-child]:!h-[13px]" />
+          <Logo className="[&_img:first-child]:!h-8 [&_img:last-child]:!h-[15px]" />
         </Link>
-        <p className="mb-9 text-xs text-faint">Club administration</p>
+        <p className="mb-9 text-small text-mute">Club administration</p>
         <p className="meta mb-2 px-3 text-[0.6875rem] text-faint">Manage</p>
         <nav aria-label="Admin" className="flex-1">{links}</nav>
         <div className="border-t border-line pt-4">{footer}</div>

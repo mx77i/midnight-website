@@ -14,7 +14,7 @@ supercars. Number plates are blurred. Images were resized and lightly desaturate
 | drives-aventador.jpg | Lamborghini Aventador, Amsterdam | Paul Lichtblau | photo-1766353134008-bb3b8b99ddd2 |
 | community-lineup.jpg | BMW M3 leading two cars, Atlanta | Rana Singh | photo-1744519323318-fc4782588d92 |
 | drives-911.jpg | Porsche 911 (992) | Franco Debartolo | photo-1715733965684-81ad72895d60 |
-| m4-angel-eyes.jpg | BMW M4 headlights | Volodymyr Proskurovskyi | photo-1634215000930-86336716c866 |
+| events-dubai.jpg | Car at night with the Dubai skyline and Burj Khalifa | Sam Melchor | photo-1693946953973-3d9ddaf7a977 |
 | s-class-night.jpg | Mercedes-Benz at speed, Munich | Max De Angelo | photo-1613033686399-aa7c18d6d760 |
 | g63-street.jpg | Mercedes-AMG G63, wet street | Alexis AMZ DA CRUZ | photo-1709072245768-3cd68e00fbd9 |
 | s1000rr.jpg | BMW S1000RR | penta sathwik | photo-1661842443336-511d46db2225 |

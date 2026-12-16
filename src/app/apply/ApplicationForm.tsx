@@ -282,7 +282,7 @@ export function ApplicationForm({ intro }: { intro?: ReactNode }) {
           <label>Website<input type="text" name="website" tabIndex={-1} autoComplete="off" defaultValue="" /></label>
         </div>
 
-        <div className={`${CARD} 3xl:col-start-1 3xl:row-start-2`}><fieldset className="space-y-6" disabled={busy}>
+        <div id="about-you" className={`${CARD} scroll-mt-28 3xl:col-start-1 3xl:row-start-2`}><fieldset className="space-y-6" disabled={busy}>
           <Legend n={1} title="About you" description="How we can reach you about your application." />
           <Field id={id("fullName")} label="Full name" required error={err("fullName")}>
             <Input id={id("fullName")} name="fullName" autoComplete="name" placeholder="As you'd like to be addressed" maxLength={120}
@@ -307,7 +307,7 @@ export function ApplicationForm({ intro }: { intro?: ReactNode }) {
           </div>
         </fieldset></div>
 
-        <div className={`${CARD} 3xl:col-start-2 3xl:row-span-4 3xl:row-start-2`}><fieldset className="space-y-6" disabled={busy}>
+        <div id="your-vehicle" className={`${CARD} scroll-mt-28 3xl:col-start-2 3xl:row-span-4 3xl:row-start-2`}><fieldset className="space-y-6" disabled={busy}>
           <Legend n={2} title="Your vehicle" description="The car or motorcycle you'd bring to MIDNIGHT." />
 
           <div role="radiogroup" aria-labelledby={id("vt-label")} aria-describedby={err("vehicleType") ? id("vt-error") : undefined}>
@@ -315,14 +315,19 @@ export function ApplicationForm({ intro }: { intro?: ReactNode }) {
             <div className="grid grid-cols-2 gap-3">
               {(["car", "motorcycle"] as const).map((t) => (
                 <label key={t}
-                  className={`apply-tile group relative flex h-20 cursor-pointer items-center gap-4 rounded-[var(--radius-ctl)] border bg-ink-2 px-4 transition-[border-color,background-color] duration-200 hover:border-line-strong has-[:checked]:border-ivory has-[:checked]:bg-ink-3 has-[:focus-visible]:outline has-[:focus-visible]:outline-[1.5px] has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ivory sm:px-5 ${err("vehicleType") ? "border-danger/70" : "border-line"}`}>
+                  className={`apply-tile group relative flex h-[5.25rem] cursor-pointer items-center gap-3.5 rounded-[var(--radius-ctl)] border bg-ink-2 px-4 transition-[border-color,background-color] duration-200 hover:border-line-strong has-[:checked]:border-ivory has-[:checked]:bg-ink-3 has-[:focus-visible]:outline has-[:focus-visible]:outline-[1.5px] has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ivory sm:px-5 ${err("vehicleType") ? "border-danger/70" : "border-line"}`}>
                   <input type="radio" name="vehicleType" value={t} className="peer sr-only" checked={vehicleType === t}
                     onChange={() => { setVehicleType(t); setManufacturer(""); setModel(""); clearError("vehicleType"); }} />
-                  <span className="flex size-10 items-center justify-center rounded-full border border-line text-mute transition-colors peer-checked:border-ivory/40 peer-checked:text-ivory">
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-line text-mute transition-colors peer-checked:border-ivory/40 peer-checked:text-ivory">
                     {t === "car" ? <CarIcon /> : <BikeIcon />}
                   </span>
-                  <span className="text-body font-medium">{t === "car" ? "Car" : "Motorcycle"}</span>
-                  <span aria-hidden="true" className="absolute right-4 top-1/2 hidden size-4 -translate-y-1/2 rounded-full border border-line-strong peer-checked:border-[5px] peer-checked:border-ivory sm:block" />
+                  <span className="min-w-0">
+                    <span className="block text-body font-medium">{t === "car" ? "Car" : "Motorcycle"}</span>
+                    <span className="mt-0.5 hidden text-xs text-mute sm:block">{t === "car" ? "Performance car" : "Sport motorcycle"}</span>
+                  </span>
+                  <span aria-hidden="true" className="ml-auto hidden size-5 shrink-0 items-center justify-center rounded-full border border-line-strong text-ink transition-colors peer-checked:border-ivory peer-checked:bg-ivory sm:flex">
+                    {vehicleType === t && <CheckIcon className="size-3" />}
+                  </span>
                 </label>
               ))}
             </div>
@@ -381,8 +386,8 @@ export function ApplicationForm({ intro }: { intro?: ReactNode }) {
               aria-labelledby={id("photo-label")} aria-describedby={err("photo") ? id("photo-error") : id("photo-hint")} aria-invalid={!!err("photo")}
               onChange={(e) => onPhotoChange(e.target.files?.[0] ?? null)} />
             {photo && previewUrl ? (
-              <figure className="overflow-hidden rounded-[var(--radius-ctl)] border border-line bg-ink-2">
-                <div className="relative aspect-[16/10] bg-ink-3">
+              <figure className="apply-tile overflow-hidden border border-line">
+                <div className="relative aspect-[16/9] bg-ink-3">
                   {!previewFailed ? (
                     // eslint-disable-next-line @next/next/no-img-element -- local object URL preview
                     <img src={previewUrl} alt="Preview of your vehicle photo" onError={() => setPreviewFailed(true)} className="absolute inset-0 size-full object-cover" />
@@ -394,9 +399,12 @@ export function ApplicationForm({ intro }: { intro?: ReactNode }) {
                   )}
                 </div>
                 <figcaption className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-                  <span className="min-w-0 flex-1">
+                  <span className="flex min-w-0 flex-1 items-center gap-3">
+                    <span aria-hidden="true" className="flex size-7 shrink-0 items-center justify-center rounded-full bg-ivory text-ink"><CheckIcon className="size-3.5" /></span>
+                    <span className="min-w-0">
                     <span className="block truncate text-sm text-ivory">{photo.name}</span>
-                    <span className="mt-0.5 block text-xs text-mute">{(photo.size / 1024 / 1024).toFixed(1)} MB</span>
+                    <span className="mt-0.5 block text-xs text-mute">Photo added, {(photo.size / 1024 / 1024).toFixed(1)} MB</span>
+                    </span>
                   </span>
                   <span className="flex gap-2">
                     <Button type="button" variant="secondary" size="sm" onClick={() => fileInput.current?.click()}>Replace</Button>
@@ -407,7 +415,7 @@ export function ApplicationForm({ intro }: { intro?: ReactNode }) {
             ) : (
               <label
                 htmlFor={id("photo")}
-                className={`apply-tile apply-drop flex aspect-[16/10] max-h-80 w-full cursor-pointer flex-col items-center justify-center gap-4 rounded-[var(--radius-ctl)] border border-dashed px-6 text-center transition-[border-color,background-color] duration-200 hover:border-mute hover:bg-ink-2 peer-focus-visible:border-ivory peer-focus-visible:bg-ink-2 sm:aspect-[16/8] ${
+                className={`apply-tile apply-drop flex min-h-52 w-full cursor-pointer flex-col items-center justify-center gap-4 rounded-[var(--radius-ctl)] border border-dashed px-6 text-center transition-[border-color,background-color] duration-200 hover:border-mute hover:bg-ink-2 peer-focus-visible:border-ivory peer-focus-visible:bg-ink-2 sm:min-h-56 ${
                   dragging ? "border-ivory bg-ink-2" : err("photo") ? "border-danger/70" : "border-line-strong"
                 }`}
                 onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
@@ -438,7 +446,7 @@ export function ApplicationForm({ intro }: { intro?: ReactNode }) {
           </Field>
         </fieldset></div>
 
-        <div className={`${CARD} 3xl:col-start-1 3xl:row-start-3`}><fieldset className="space-y-5" disabled={busy}>
+        <div id="agreements" className={`${CARD} scroll-mt-28 3xl:col-start-1 3xl:row-start-3`}><fieldset className="space-y-5" disabled={busy}>
           <Legend n={3} title="Agreements" description="Please read these before you submit." />
           <Consent name="acceptRules" id={id("acceptRules")} error={err("acceptRules")} onChange={() => clearError("acceptRules")}>
             I have read and agree to the MIDNIGHT{" "}
@@ -474,33 +482,40 @@ export function ApplicationForm({ intro }: { intro?: ReactNode }) {
 
 const CARD = "apply-card p-5 sm:p-8";
 
+const SECTION_IDS = ["about-you", "your-vehicle", "agreements"];
+
+/** The form is a single page. This shows which of its three sections are complete and links to each. */
 function Steps({ steps, doneCount }: { steps: { title: string; done: boolean }[]; doneCount: number }) {
   return (
-    <div className="mb-2 3xl:col-span-2 3xl:mb-0">
-      <p className="sr-only" aria-live="polite">{doneCount} of {steps.length} sections complete</p>
-      <ol aria-hidden="true" className="grid grid-cols-3 gap-3">
+    <nav aria-label="Form sections" className="mb-2 3xl:col-span-2 3xl:mb-0">
+      <div className="flex items-baseline justify-between gap-4 text-small">
+        <span className="text-mute">One page, three sections</span>
+        <span aria-live="polite" className="tabular-nums text-ivory-dim">{doneCount} of {steps.length} complete</span>
+      </div>
+      <ol className="mt-3 grid grid-cols-3 gap-2 sm:gap-3">
         {steps.map((st, i) => (
           <li key={st.title}>
-            <span className="relative block h-0.5 overflow-hidden rounded-full bg-line">
-              <span className={`absolute inset-y-0 left-0 bg-ivory transition-[width] duration-500 ease-out ${st.done ? "w-full" : "w-0"}`} />
-            </span>
-            <span className={`mt-3 flex items-center gap-2 text-small transition-colors ${st.done ? "text-ivory" : "text-mute"}`}>
-              <span className={`flex size-4 shrink-0 items-center justify-center rounded-full border text-[0.6rem] tabular-nums transition-colors ${st.done ? "border-ivory bg-ivory text-ink" : "border-line-strong"}`}>
-                {st.done ? <CheckIcon className="size-2.5" /> : i + 1}
+            <a href={`#${SECTION_IDS[i]}`} className="group block rounded-sm outline-offset-4">
+              <span className="relative block h-[3px] overflow-hidden rounded-full bg-line">
+                <span className={`absolute inset-y-0 left-0 bg-ivory transition-[width] duration-500 ease-out ${st.done ? "w-full" : "w-0"}`} />
               </span>
-              <span className="truncate">{st.title}</span>
-            </span>
+              <span className={`mt-2.5 flex items-center gap-2 text-small transition-colors group-hover:text-ivory ${st.done ? "text-ivory" : "text-mute"}`}>
+                {st.done ? <CheckIcon className="size-3.5 shrink-0" /> : null}
+                <span className="truncate">{st.title}</span>
+                {st.done && <span className="sr-only">(complete)</span>}
+              </span>
+            </a>
           </li>
         ))}
       </ol>
-    </div>
+    </nav>
   );
 }
 
 function Legend({ n, title, description }: { n: number; title: string; description: string }) {
   return (
-    <legend className="mb-7 flex w-full items-start gap-4 border-b border-line pb-5">
-      <span aria-hidden="true" className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full border border-line-strong text-xs tabular-nums text-ivory">{n}</span>
+    <legend className="mb-7 flex w-full items-start gap-4">
+      <span aria-hidden="true" className="mt-1 text-sm tabular-nums text-faint">{String(n).padStart(2, "0")}</span>
       <span>
         <span className="title block text-[1.25rem]">{title}</span>
         <span className="mt-1 block text-sm text-mute">{description}</span>

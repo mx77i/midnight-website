@@ -15,7 +15,7 @@ import aboutAmg from "../../public/images/photo/about-amg-gt.jpg";
 import drivesAventador from "../../public/images/photo/drives-aventador.jpg";
 import communityLineup from "../../public/images/photo/community-lineup.jpg";
 import drives911 from "../../public/images/photo/drives-911.jpg";
-import m4AngelEyes from "../../public/images/photo/m4-angel-eyes.jpg";
+import eventsDubai from "../../public/images/photo/events-dubai.jpg";
 import sClassNight from "../../public/images/photo/s-class-night.jpg";
 import g63Street from "../../public/images/photo/g63-street.jpg";
 import s1000rr from "../../public/images/photo/s1000rr.jpg";
@@ -64,8 +64,8 @@ export default async function HomePage() {
 }
 
 const HERO_SLIDES: HeroSlide[] = [
-  { src: heroGt3rs, label: "Porsche 911 GT3 RS", alt: "A white Porsche 911 GT3 RS at a fuel station at night", mobile: "40% 50%", desktop: "50% 55%" },
-  { src: heroM5, label: "BMW M5", alt: "A black BMW M5 Competition outside a garage at night", mobile: "50% 52%", desktop: "50% 52%" },
+  { src: heroM5, label: "BMW M5", alt: "A black BMW M5 Competition outside a garage at night", mobile: "58% 52%", desktop: "50% 52%" },
+  { src: heroGt3rs, label: "Porsche 911 GT3 RS", alt: "A white Porsche 911 GT3 RS at a fuel station at night", mobile: "40% 62%", desktop: "50% 72%" },
   { src: heroE63s, label: "Mercedes-AMG E63 S", alt: "Rear of a black Mercedes-AMG E63 S on a wet street at night", mobile: "50% 40%", desktop: "50% 34%" },
   { src: heroSf90, label: "Ferrari SF90", alt: "A Ferrari SF90 Spider in a lit showroom at night", mobile: "55% 60%", desktop: "50% 58%" },
 ];
@@ -76,30 +76,32 @@ function Hero({ applicationsOpen }: { applicationsOpen: boolean }) {
   return (
     <section aria-labelledby="hero-title" className="relative isolate flex min-h-[max(38rem,100svh)] flex-col overflow-hidden">
       <div className={`${SHELL} flex w-full flex-1 flex-col justify-between pb-8 pt-24 sm:pb-12 sm:pt-32`}>
-        <h1 id="hero-title" className="display text-[clamp(2.6rem,12.4vw,4.5rem)] sm:text-[clamp(3.5rem,8vw,6rem)] md:text-[clamp(3.5rem,6.6vw,8rem)]">
+        <h1 id="hero-title" className="display max-w-[11ch] text-[clamp(2.5rem,11.6vw,4.25rem)] sm:text-[clamp(3.25rem,7.4vw,5.5rem)] md:text-[clamp(3.5rem,5.8vw,6.75rem)]">
           <span className="line-mask"><span>Driven by</span></span>{" "}
           <span className="line-mask"><span>the same</span></span>{" "}
           <span className="line-mask"><span>passion.</span></span>
         </h1>
 
-        <div className="flex flex-col gap-8 sm:gap-10">
-        <HeroSlideshow slides={HERO_SLIDES} />
-        <div className="hero-copy grid gap-8 lg:grid-cols-12 lg:items-end">
-          <p className="max-w-sm text-body leading-relaxed text-ivory/85 sm:text-base lg:col-span-5">
-            A curated automotive community for European performance cars and sport motorcycles. Based in Dubai.
-          </p>
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center lg:col-span-7 lg:justify-end">
-            {applicationsOpen ? (
-              <ButtonLink href="/apply" size="lg" brand>
-                Apply for membership
-                <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
+        <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
+          <div className="hero-copy lg:col-span-6">
+            <p className="max-w-md text-body leading-relaxed text-ivory/85 sm:text-base">
+              A curated automotive community for European performance cars and sport motorcycles. Based in Dubai.
+            </p>
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
+              {applicationsOpen ? (
+                <ButtonLink href="/apply" size="lg" brand>
+                  Apply for membership
+                  <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
+                </ButtonLink>
+              ) : null}
+              <ButtonLink href="#about" variant="ghost" size="lg" brand className="border-ivory/25 bg-ink/30 backdrop-blur-sm hover:border-ivory/60 hover:bg-ink/50">
+                Discover MIDNIGHT
               </ButtonLink>
-            ) : null}
-            <ButtonLink href="#about" variant="ghost" size="lg" brand className="border-ivory/25 bg-ink/30 backdrop-blur-sm hover:border-ivory/60 hover:bg-ink/50">
-              Discover MIDNIGHT
-            </ButtonLink>
+            </div>
           </div>
-        </div>
+          <div className="lg:col-span-5 lg:col-start-8 lg:flex lg:justify-end">
+            <HeroSlideshow slides={HERO_SLIDES} />
+          </div>
         </div>
       </div>
     </section>
@@ -119,13 +121,13 @@ function SectionIndex({ n, label }: { n: string; label: string }) {
 function About({ text }: { text: string }) {
   return (
     <section id="about" aria-labelledby="about-title" className="scroll-mt-20 bg-ink">
-      <div className={`${SHELL} grid gap-14 py-24 md:grid-cols-12 md:gap-8 md:py-36`}>
+      <div className={`${SHELL} grid gap-14 py-20 md:grid-cols-12 md:items-center md:gap-10 md:py-28`}>
         <div className="md:col-span-7 lg:col-span-7">
           <SectionIndex n="01" label="About" />
-          <h2 id="about-title" className="display mt-10 text-[clamp(2.1rem,5.4vw,5.25rem)]">
-            Good roads. Great machines. The right company.
+          <h2 id="about-title" className="display mt-8 text-[clamp(2rem,4vw,3.5rem)]">
+            Good roads, great machines, the right company.
           </h2>
-          <div className="mt-12 grid gap-10 lg:grid-cols-7">
+          <div className="mt-10 grid gap-10 lg:grid-cols-7">
             <p className="text-lg leading-relaxed text-ivory/85 lg:col-span-4">{text}</p>
             <dl className="space-y-5 border-t border-line pt-5 text-sm lg:col-span-3 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-1">
               <div><dt className="text-mute">Based in</dt><dd className="mt-1 text-ivory">Dubai, United Arab Emirates</dd></div>
@@ -134,7 +136,7 @@ function About({ text }: { text: string }) {
             </dl>
           </div>
         </div>
-        <Reveal className="relative md:col-span-5 md:mt-28">
+        <Reveal className="relative md:col-span-5">
           <div className="relative aspect-[4/5] overflow-hidden bg-ink-3">
             <Image src={aboutAmg} alt="A black Mercedes-AMG GT R parked on a city street at night" fill sizes="(min-width: 768px) 40vw, 100vw" placeholder="blur" className="object-cover object-[60%_center]" />
           </div>
@@ -147,32 +149,34 @@ function About({ text }: { text: string }) {
 function Pillars() {
   return (
     <section id="drives" aria-labelledby="pillars-title" className="scroll-mt-20 border-t border-line bg-ink">
-      <div className={`${SHELL} py-24 md:py-32`}>
+      <div className={`${SHELL} py-20 md:py-28`}>
         <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
           <div>
             <SectionIndex n="02" label="The club" />
-            <h2 id="pillars-title" className="display mt-10 text-[clamp(2rem,4.6vw,4rem)]">On the road,<br className="hidden sm:block" /> and off it.</h2>
+            <h2 id="pillars-title" className="display mt-8 text-[clamp(2rem,4.2vw,3.75rem)]">On the road,<br className="hidden sm:block" /> and off it.</h2>
           </div>
           <p className="max-w-sm text-mute md:text-right">Three things we care about. Everything MIDNIGHT does comes back to one of them.</p>
         </div>
 
-        <ol className="mt-16 border-t border-line md:mt-20">
+        <ol className="mt-12 border-t border-line md:mt-16">
           {PILLARS.map((p, i) => (
             <li key={p.title} className="group border-b border-line">
-              <div className="grid gap-6 py-10 md:grid-cols-2 md:gap-x-10 lg:grid-cols-12 lg:items-center lg:gap-8 lg:py-12">
-                <span aria-hidden="true" className="display text-[3.5rem] text-[#66696e] transition-colors duration-500 group-hover:text-mute md:col-span-2 lg:col-span-2 lg:text-[5.5rem]">
+              <div className="grid gap-6 py-8 md:grid-cols-2 md:gap-x-10 lg:grid-cols-12 lg:items-center lg:gap-8 lg:py-10">
+                <span aria-hidden="true" className="display text-[3.5rem] text-[#66696e] transition-colors duration-500 group-hover:text-mute md:col-span-2 lg:col-span-1 lg:text-[3.5rem]">
                   {String(i + 1).padStart(2, "0")}
                 </span>
-                <h3 className="display text-[2rem] md:col-span-2 md:-mt-4 lg:col-span-4 lg:mt-0 lg:text-[2.75rem]">{p.title}</h3>
-                <p className="max-w-md leading-relaxed text-mute transition-colors duration-500 group-hover:text-ivory/85 lg:col-span-3">{p.body}</p>
-                <div className="relative aspect-[16/10] overflow-hidden bg-ink-3 lg:col-span-3">
+                <div className="md:col-span-2 lg:col-span-5">
+                  <h3 className="display text-[2rem] lg:text-[2.5rem]">{p.title}</h3>
+                  <p className="mt-4 max-w-md leading-relaxed text-mute transition-colors duration-500 group-hover:text-ivory/85">{p.body}</p>
+                </div>
+                <div className="relative aspect-[16/9] overflow-hidden bg-ink-3 md:col-span-2 lg:col-span-6">
                   <Image
                     src={p.image}
                     alt={p.alt}
                     fill
-                    sizes="(min-width: 1024px) 25vw, (min-width: 768px) 50vw, 100vw"
+                    sizes="(min-width: 1024px) 45vw, 100vw"
                     placeholder="blur"
-                    className="object-cover grayscale-[60%] brightness-[0.8] transition-[filter,transform] duration-700 ease-out group-hover:scale-[1.03] group-hover:grayscale-0 group-hover:brightness-100"
+                    className="object-cover grayscale-[25%] brightness-[0.9] transition-[filter,transform] duration-700 ease-out group-hover:scale-[1.03] group-hover:grayscale-0 group-hover:brightness-100"
                   />
                 </div>
               </div>
@@ -186,16 +190,16 @@ function Pillars() {
 
 function NextDrive({ event, settings }: { event: PublicEvent | null; settings: PublicSettings }) {
   const when = event?.starts_at ? formatEventDate(event.starts_at) : null;
-  const image = event?.image_path ? publicMediaUrl(event.image_path) : m4AngelEyes;
+  const image = event?.image_path ? publicMediaUrl(event.image_path) : eventsDubai;
   return (
     <section id="events" aria-labelledby="events-title" className="relative isolate scroll-mt-20 overflow-hidden border-t border-line">
       <div aria-hidden="true" className="absolute inset-0 -z-10">
-        <Image src={image} alt="" fill sizes="100vw" className="object-cover object-center" />
-        <div className="absolute inset-0 bg-ink/45" />
+        <Image src={image} alt="" fill sizes="100vw" className="object-cover object-[70%_center]" />
+        <div className="absolute inset-0 bg-ink/25" />
         <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/70 to-ink/10 md:bg-gradient-to-r md:from-ink md:via-ink/75 md:to-ink/5" />
       </div>
 
-      <div className={`${SHELL} flex min-h-[36rem] flex-col justify-between gap-16 py-20 sm:min-h-[44rem] md:min-h-[46rem] md:py-28`}>
+      <div className={`${SHELL} flex min-h-[32rem] flex-col justify-between gap-14 py-20 sm:min-h-[36rem] md:min-h-[38rem] md:py-24`}>
         <SectionIndex n="03" label="Events" />
 
         <div className="grid gap-12 md:grid-cols-12">
@@ -209,8 +213,8 @@ function NextDrive({ event, settings }: { event: PublicEvent | null; settings: P
               </div>
             ) : (
               <div className="mt-10 max-w-md">
-                <p className="title text-2xl text-ivory sm:text-[1.75rem]">Something is in the works.</p>
-                <p className="mt-4 leading-relaxed text-ivory/75">Drives are announced when the route is set. Follow MIDNIGHT for the next announcement.</p>
+                <p className="title text-2xl text-ivory sm:text-[1.75rem]">No drive is scheduled yet.</p>
+                <p className="mt-4 leading-relaxed text-ivory/75">Each drive is posted here once the date and route are confirmed. Instagram is the quickest way to hear about it.</p>
                 {settings.instagram_url && (
                   <a
                     href={settings.instagram_url}
@@ -280,11 +284,11 @@ function Gallery({ images }: { images: { id: string; src: string; alt: string }[
   const shown = items.slice(0, 6);
   return (
     <section id="gallery" aria-labelledby="gallery-title" className="scroll-mt-20 bg-ink">
-      <div className={`${SHELL} py-24 md:py-32`}>
+      <div className={`${SHELL} py-20 md:py-28`}>
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div>
             <SectionIndex n="04" label="Gallery" />
-            <h2 id="gallery-title" className="display mt-10 text-[clamp(2rem,4.6vw,4rem)]">From the road.</h2>
+            <h2 id="gallery-title" className="display mt-8 text-[clamp(2rem,4.2vw,3.75rem)]">From the road.</h2>
           </div>
           {isPreview && (
             <p className="max-w-xs text-sm text-faint md:text-right">Mood imagery from Unsplash photographers. MIDNIGHT photography is coming soon.</p>
@@ -315,12 +319,12 @@ function Gallery({ images }: { images: { id: string; src: string; alt: string }[
 function JoinCta({ open }: { open: boolean }) {
   return (
     <section aria-labelledby="join-title" className="relative overflow-hidden border-t border-line bg-ink-2">
-      <div className={`${SHELL} py-24 md:py-36`}>
+      <div className={`${SHELL} py-20 md:py-28`}>
         <SectionIndex n="05" label="Membership" />
-        <h2 id="join-title" className="display mt-10 text-[clamp(2.6rem,6.7vw,8rem)]">
+        <h2 id="join-title" className="display mt-8 text-[clamp(2.5rem,6vw,6.5rem)]">
           Your next drive <br className="hidden md:block" />starts here.
         </h2>
-        <div className="mt-14 flex flex-col gap-10 border-t border-line pt-10 md:flex-row md:items-center md:justify-between">
+        <div className="mt-12 flex flex-col gap-10 border-t border-line pt-10 md:flex-row md:items-center md:justify-between">
           <p className="max-w-md text-lg leading-relaxed text-ivory/85">
             {open
               ? "Membership is free. Applications are reviewed individually."

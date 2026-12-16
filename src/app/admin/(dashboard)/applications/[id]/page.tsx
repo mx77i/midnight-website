@@ -73,11 +73,11 @@ export default async function ApplicationDetail({ params }: PageProps<"/admin/ap
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_21rem] lg:items-start xl:gap-8">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_21rem] lg:items-start xl:grid-cols-[minmax(0,1fr)_24rem] xl:gap-8">
         {/* On small screens the two columns dissolve so the decision sits right under the photo. */}
         <div className="max-lg:contents lg:space-y-6">
           <Panel className="overflow-hidden max-lg:order-1" aria-label="Vehicle photo">
-            <PrivatePhoto src={photo} alt={`${a.manufacturer} ${a.model} submitted by ${a.full_name}`} className="aspect-[16/10] w-full bg-ink-3" />
+            <PrivatePhoto src={photo} alt={`${a.manufacturer} ${a.model} submitted by ${a.full_name}`} className="aspect-[16/9] w-full bg-ink-3" />
             <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-6">
               <p className="flex items-center gap-3">
                 {a.vehicle_type === "motorcycle" ? <BikeIcon className="text-faint" /> : <CarIcon className="text-faint" />}
@@ -87,7 +87,7 @@ export default async function ApplicationDetail({ params }: PageProps<"/admin/ap
             </div>
           </Panel>
 
-          <div className="grid gap-6 max-lg:order-3 2xl:grid-cols-2">
+          <div className="grid gap-6 max-lg:order-3 2xl:grid-cols-2 2xl:items-start">
             <Panel aria-labelledby="h-applicant"><PanelHeader id="h-applicant" title="Applicant" /><DefinitionRows rows={applicant} /></Panel>
             <Panel aria-labelledby="h-vehicle"><PanelHeader id="h-vehicle" title="Vehicle" /><DefinitionRows rows={vehicle} /></Panel>
           </div>
@@ -125,7 +125,7 @@ export default async function ApplicationDetail({ params }: PageProps<"/admin/ap
                   <span aria-hidden="true" className={`mt-1.5 size-2 shrink-0 rounded-full ${i === 0 ? "bg-ivory" : "border border-line-strong bg-ink-2"}`} />
                   <span className="min-w-0">
                     <span className="block capitalize text-ivory">{h.label}</span>
-                    <span className="block text-xs text-faint">{formatDateTime(h.at)}</span>
+                    <span className="mt-0.5 block text-small text-mute">{formatDateTime(h.at)}</span>
                   </span>
                 </li>
               ))}

@@ -76,7 +76,7 @@ export default async function ApplicationsPage({ searchParams }: PageProps<"/adm
                 <ChevronRight className="hidden size-4 text-faint transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-ivory sm:block" />
               </dt>
               <dd className="title mt-3 text-[1.875rem] tabular-nums leading-none sm:mt-4 sm:text-[2.5rem]" data-testid={c.testid}>{c.value}</dd>
-              <dd className="mt-2 hidden text-xs text-faint sm:block">{c.hint}</dd>
+              <dd className="mt-2 hidden text-small text-mute sm:block">{c.hint}</dd>
               </dl>
             </Link>
           );
@@ -111,36 +111,36 @@ export default async function ApplicationsPage({ searchParams }: PageProps<"/adm
             {/* Desktop table */}
             <table className="hidden w-full text-left text-sm lg:table">
               <thead>
-                <tr className="border-b border-line text-xs font-medium text-faint">
-                  <th scope="col" className="py-3 pl-5 pr-4 font-medium">Applicant</th>
+                <tr className="border-b border-line text-small font-medium text-mute">
+                  <th scope="col" className="py-3.5 pl-6 pr-4 font-medium">Applicant</th>
                   <th scope="col" className="py-3 pr-4 font-medium">Vehicle</th>
                   <th scope="col" className="py-3 pr-4 font-medium">Submitted</th>
                   <th scope="col" className="py-3 pr-4 font-medium">Status</th>
-                  <th scope="col" className="py-3 pr-5 text-right font-medium"><span className="sr-only">Actions</span></th>
+                  <th scope="col" className="py-3.5 pr-6 text-right font-medium"><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
                 {rows.map((r) => (
                   <tr key={r.id} className="group align-middle transition-colors duration-150 hover:bg-ink-3">
-                    <td className="py-3 pl-5 pr-4">
+                    <td className="py-4 pl-6 pr-4">
                       <Link href={`/admin/applications/${r.id}`} className="flex items-center gap-4">
-                        <Thumb src={photos.get(r.photo_path) ?? null} className="h-12 w-[4.5rem]" />
+                        <Thumb src={photos.get(r.photo_path) ?? null} className="h-14 w-[5.25rem]" />
                         <span className="min-w-0">
                           <span className="block truncate text-body font-medium text-ivory group-hover:underline group-hover:decoration-line-strong group-hover:underline-offset-4">{r.full_name}</span>
-                          <span className="block truncate text-small text-mute">@{r.instagram}</span>
+                          <span className="mt-0.5 block truncate text-sm text-mute">@{r.instagram}</span>
                         </span>
                       </Link>
                     </td>
-                    <td className="py-3 pr-4">
+                    <td className="py-4 pr-4">
                       <span className="flex items-center gap-2 text-ivory">
                         {r.vehicle_type === "motorcycle" ? <BikeIcon className="size-4 text-faint" /> : <CarIcon className="size-4 text-faint" />}
                         {r.manufacturer} {r.model}
                       </span>
-                      <span className="mt-0.5 block pl-6 text-small text-mute">{r.model_year}{r.model_not_listed && <> · <span className="text-ivory-dim">Not in catalogue</span></>}</span>
+                      <span className="mt-0.5 block pl-6 text-sm text-mute">{r.model_year}{r.model_not_listed && <> · <span className="text-ivory-dim">Not in catalogue</span></>}</span>
                     </td>
-                    <td className="whitespace-nowrap py-3 pr-4 tabular-nums text-ivory-dim">{formatDate(r.submitted_at)}</td>
-                    <td className="py-3 pr-4"><StatusBadge status={r.status} /></td>
-                    <td className="py-3 pr-5">
+                    <td className="whitespace-nowrap py-4 pr-4 tabular-nums text-ivory-dim">{formatDate(r.submitted_at)}</td>
+                    <td className="py-4 pr-4"><StatusBadge status={r.status} /></td>
+                    <td className="py-4 pr-6">
                       <div className="flex justify-end gap-2">
                         <DecisionButtons id={r.id} name={r.full_name} status={r.status} compact />
                       </div>
@@ -162,7 +162,7 @@ export default async function ApplicationsPage({ searchParams }: PageProps<"/adm
                       <span className="mt-1.5 block truncate text-sm text-ivory-dim">{r.model_year} {r.manufacturer} {r.model}</span>
                       <span className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
                         <StatusBadge status={r.status} />
-                        <span className="text-xs text-faint">{formatDate(r.submitted_at)}{r.model_not_listed && " · Not in catalogue"}</span>
+                        <span className="text-small text-mute">{formatDate(r.submitted_at)}{r.model_not_listed && " · Not in catalogue"}</span>
                       </span>
                     </span>
                   </Link>
