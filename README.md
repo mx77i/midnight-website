@@ -58,6 +58,8 @@ npm run test:e2e            # needs `npm run dev` + local Supabase running; set 
 
 ### 1. Supabase
 
+> **Already done (16 Dec 2026):** project `midnight-club` (ref `rlxrbbkaupysrojwbkci`, Mumbai, free tier) has the full schema, RLS and storage buckets applied. Start at step 3. If you later run `supabase link` + `db push`, first run `npx supabase migration list` and, if the two local migrations show as not applied, mark them with `npx supabase migration repair --status applied 20261216000000 20261216000100`.
+
 1. Create a project at supabase.com (region close to the UAE, e.g. Frankfurt or Mumbai).
 2. Link and push the schema:
    ```bash
