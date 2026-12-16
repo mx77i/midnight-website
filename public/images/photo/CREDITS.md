@@ -11,7 +11,6 @@ supercars. Number plates are blurred. Images were resized and lightly desaturate
 | hero-m5.jpg | BMW M5 Competition, Atlanta | Rana Singh | photo-1714434087684-a2f4816ca832 |
 | hero-e63s.jpg | Mercedes-AMG E63 S, wet street | CARTIST SARVAM | photo-1767272374026-178111631eca |
 | hero-sf90.jpg | Ferrari SF90 Spider in a showroom | Tim Meyer | photo-1609138313399-483a87777a39 |
-| cls-rear.jpg | Mercedes-Benz CLS (W218), Rustavi | Nika Qufarashvili | photo-1634205917823-b0e09325d2cd |
 | drives-aventador.jpg | Lamborghini Aventador, Amsterdam | Paul Lichtblau | photo-1766353134008-bb3b8b99ddd2 |
 | community-lineup.jpg | BMW M3 leading two cars, Atlanta | Rana Singh | photo-1744519323318-fc4782588d92 |
 | drives-911.jpg | Porsche 911 (992) | Franco Debartolo | photo-1715733965684-81ad72895d60 |
@@ -21,6 +20,7 @@ supercars. Number plates are blurred. Images were resized and lightly desaturate
 | s1000rr.jpg | BMW S1000RR | penta sathwik | photo-1661842443336-511d46db2225 |
 | r8-night.jpg | Audi R8 | Callum Hill | photo-1623659248894-1a0272243054 |
 | m4-orange.jpg | BMW M4 | Erik Mclean | photo-1593142872017-99d7630f5ae6 |
-| garage-a6.jpg | Audi A6, parking garage | Steven Shi | photo-1678047047743-77cc1d6ffaf5 |
+| about-amg-gt.jpg | Mercedes-AMG GT R, Atlanta | Rana Singh | photo-1738796520010-4ab37f76710f |
+| apply-porsche.jpg | Black Porsche in a parking deck at night | Philipp Katzenberger | photo-1595418595350-9c84bccda093 |
 
 Each image is viewable at `https://images.unsplash.com/<photo id>`.

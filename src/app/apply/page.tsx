@@ -5,7 +5,7 @@ import { Footer } from "@/components/site/Footer";
 import { Logo } from "@/components/Logo";
 import { ApplicationForm } from "./ApplicationForm";
 import { getPublicSettings } from "@/lib/public-data";
-import garage from "../../../public/images/photo/garage-a6.jpg";
+import garage from "../../../public/images/photo/apply-porsche.jpg";
 
 export const metadata: Metadata = {
   title: "Membership application",
@@ -27,7 +27,7 @@ export default async function ApplyPage() {
       <main id="main" className="lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         {/* Photographic introduction: compact band on mobile, sticky panel on desktop. */}
         <aside aria-label="About membership" className="relative isolate overflow-hidden lg:sticky lg:top-0 lg:h-dvh">
-          <Image src={garage} alt="" priority placeholder="blur" fill sizes="(min-width: 1024px) 42vw, 100vw" className="hero-image -z-10 object-cover object-[50%_62%] lg:object-[50%_70%]" />
+          <Image src={garage} alt="" priority placeholder="blur" fill sizes="(min-width: 1024px) 42vw, 100vw" className="hero-image -z-10 object-cover object-[50%_55%] lg:object-[50%_50%]" />
           <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/55 to-ink/30" />
           <div className="flex min-h-[17rem] flex-col justify-end px-5 pb-6 pt-24 sm:min-h-[22rem] sm:px-8 lg:h-full lg:px-12 lg:pb-12">
             <Logo variant="monogram" className="w-11" />

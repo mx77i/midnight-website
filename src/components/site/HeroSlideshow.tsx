@@ -86,7 +86,7 @@ export function HeroSlideshow({ slides }: { slides: HeroSlide[] }) {
             <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M3 1.5h2v9H3zM7 1.5h2v9H7z" fill="currentColor" /></svg>
           )}
         </button>
-        <ol className="grid flex-1 grid-cols-4 gap-3 sm:gap-5">
+        <ol className="grid flex-1 grid-cols-4 gap-2 sm:max-w-xs sm:gap-3">
           {slides.map((s, i) => (
             <li key={s.label}>
               <button
@@ -94,7 +94,7 @@ export function HeroSlideshow({ slides }: { slides: HeroSlide[] }) {
                 onClick={() => go(i)}
                 aria-label={`Show ${s.label}`}
                 aria-current={i === index ? "true" : undefined}
-                className="group block w-full py-2 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ivory"
+                className="group block w-full py-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ivory"
               >
                 <span className="relative block h-px w-full overflow-hidden bg-ivory/20">
                   <span
@@ -103,11 +103,6 @@ export function HeroSlideshow({ slides }: { slides: HeroSlide[] }) {
                     data-state={i === index ? (paused ? "paused" : "running") : i < index ? "done" : "idle"}
                     style={{ "--hero-interval": `${INTERVAL}ms` } as CSSProperties}
                   />
-                </span>
-                <span
-                  className={`meta mt-3 hidden truncate transition-colors sm:block ${i === index ? "text-ivory" : "text-ivory/45 group-hover:text-ivory/75"}`}
-                >
-                  {s.label}
                 </span>
               </button>
             </li>

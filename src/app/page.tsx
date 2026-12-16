@@ -11,7 +11,7 @@ import heroGt3rs from "../../public/images/photo/hero-gt3rs.jpg";
 import heroM5 from "../../public/images/photo/hero-m5.jpg";
 import heroE63s from "../../public/images/photo/hero-e63s.jpg";
 import heroSf90 from "../../public/images/photo/hero-sf90.jpg";
-import clsRear from "../../public/images/photo/cls-rear.jpg";
+import aboutAmg from "../../public/images/photo/about-amg-gt.jpg";
 import drivesAventador from "../../public/images/photo/drives-aventador.jpg";
 import communityLineup from "../../public/images/photo/community-lineup.jpg";
 import drives911 from "../../public/images/photo/drives-911.jpg";
@@ -136,7 +136,7 @@ function About({ text }: { text: string }) {
         </div>
         <Reveal className="relative md:col-span-5 md:mt-28">
           <div className="relative aspect-[4/5] overflow-hidden bg-ink-3">
-            <Image src={clsRear} alt="Rear view of a black Mercedes-Benz CLS" fill sizes="(min-width: 768px) 40vw, 100vw" placeholder="blur" className="object-cover object-[60%_center]" />
+            <Image src={aboutAmg} alt="A black Mercedes-AMG GT R parked on a city street at night" fill sizes="(min-width: 768px) 40vw, 100vw" placeholder="blur" className="object-cover object-[60%_center]" />
           </div>
         </Reveal>
       </div>

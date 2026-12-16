@@ -15,7 +15,7 @@ async function login(page: Page) {
 async function seedApplication(name: string, make = "Ferrari", model = "Roma") {
   const db = service();
   const p = `incoming/${randomUUID()}.jpg`;
-  await db.storage.from("application-photos").upload(p, readFileSync(path.join(__dirname, "../../public/images/preview/g-porsche.jpg")), { contentType: "image/jpeg" });
+  await db.storage.from("application-photos").upload(p, readFileSync(path.join(__dirname, "fixtures/car.jpg")), { contentType: "image/jpeg" });
   const email = `e2e-admin-${randomUUID().slice(0, 8)}@example.com`;
   const { data, error } = await db.from("applications").insert({
     reference: `MAC-2026-${randomUUID().replace(/-/g, "").slice(0, 6).toUpperCase()}`, submission_key: randomUUID(),

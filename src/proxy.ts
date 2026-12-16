@@ -25,9 +25,11 @@ export async function proxy(request: NextRequest) {
     },
   });
 
-  const { data } = await supabase.auth.getUser();
+  // getClaims() verifies the JWT locally with asymmetric keys, so most admin clicks
+  // no longer wait on a round trip to the Auth server here.
+  const { data } = await supabase.auth.getClaims();
   const isLogin = request.nextUrl.pathname.startsWith("/admin/login");
-  if (!data.user && !isLogin) {
+  if (!data?.claims?.sub && !isLogin) {
     const login = request.nextUrl.clone();
     login.pathname = "/admin/login";
     login.search = "";

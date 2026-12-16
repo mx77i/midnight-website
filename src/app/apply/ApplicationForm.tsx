@@ -40,6 +40,8 @@ export function ApplicationForm({ intro }: { intro?: ReactNode }) {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [previewFailed, setPreviewFailed] = useState(false);
   const [dragging, setDragging] = useState(false);
+  // Snapshot of the text fields, refreshed on every change, so the step bar can show progress.
+  const [values, setValues] = useState<Record<string, string>>({});
   const uploaded = useRef<{ file: File; path: string } | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
@@ -53,6 +55,20 @@ export function ApplicationForm({ intro }: { intro?: ReactNode }) {
   const years = useMemo(() => modelYears(), []);
   const showModelOther = manufacturer === OTHER || model === OTHER;
   const busy = status === "uploading" || status === "submitting";
+
+  const has = (k: string) => (values[k] ?? "").trim().length > 0;
+  const steps = [
+    { title: "About you", done: has("fullName") && has("instagram") && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((values.email ?? "").trim()) && has("whatsapp") },
+    {
+      title: "Your vehicle",
+      done:
+        !!vehicleType && !!manufacturer && has("modelYear") && !!photo &&
+        (manufacturer === OTHER ? has("manufacturerOther") : !!model) &&
+        (!showModelOther || has("modelOther")),
+    },
+    { title: "Agreements", done: values.acceptRules === "on" && values.acceptPrivacy === "on" },
+  ];
+  const doneCount = steps.filter((st) => st.done).length;
 
   useEffect(() => () => { if (previewUrl) URL.revokeObjectURL(previewUrl); }, [previewUrl]);
 
@@ -253,13 +269,20 @@ export function ApplicationForm({ intro }: { intro?: ReactNode }) {
   return (
     <>
       {intro}
-      <form ref={formRef} onSubmit={onSubmit} noValidate className="space-y-16" aria-busy={busy}>
+      <form ref={formRef} onSubmit={onSubmit} noValidate className="space-y-6 sm:space-y-8" aria-busy={busy}
+        onChange={(e) => {
+          const fd = new FormData(e.currentTarget);
+          const next: Record<string, string> = {};
+          fd.forEach((v, k) => { if (typeof v === "string") next[k] = v; });
+          setValues(next);
+        }}>
+        <Steps steps={steps} doneCount={doneCount} />
         {/* Honeypot: hidden from people and assistive tech. */}
         <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
           <label>Website<input type="text" name="website" tabIndex={-1} autoComplete="off" defaultValue="" /></label>
         </div>
 
-        <fieldset className="space-y-6" disabled={busy}>
+        <div className={CARD}><fieldset className="space-y-6" disabled={busy}>
           <Legend n={1} title="About you" description="How we can reach you about your application." />
           <Field id={id("fullName")} label="Full name" required error={err("fullName")}>
             <Input id={id("fullName")} name="fullName" autoComplete="name" placeholder="As you'd like to be addressed" maxLength={120}
@@ -282,9 +305,9 @@ export function ApplicationForm({ intro }: { intro?: ReactNode }) {
                 aria-invalid={!!err("whatsapp")} aria-describedby={describedBy(id("whatsapp"), err("whatsapp"), true)} onChange={() => clearError("whatsapp")} />
             </Field>
           </div>
-        </fieldset>
+        </fieldset></div>
 
-        <fieldset className="space-y-6" disabled={busy}>
+        <div className={CARD}><fieldset className="space-y-6" disabled={busy}>
           <Legend n={2} title="Your vehicle" description="The car or motorcycle you'd bring to MIDNIGHT." />
 
           <div role="radiogroup" aria-labelledby={id("vt-label")} aria-describedby={err("vehicleType") ? id("vt-error") : undefined}>
@@ -413,9 +436,9 @@ export function ApplicationForm({ intro }: { intro?: ReactNode }) {
               {HEARD_FROM.map((h) => <option key={h} value={h}>{h}</option>)}
             </Select>
           </Field>
-        </fieldset>
+        </fieldset></div>
 
-        <fieldset className="space-y-5" disabled={busy}>
+        <div className={CARD}><fieldset className="space-y-5" disabled={busy}>
           <Legend n={3} title="Agreements" description="Please read these before you submit." />
           <Consent name="acceptRules" id={id("acceptRules")} error={err("acceptRules")} onChange={() => clearError("acceptRules")}>
             I have read and agree to the MIDNIGHT{" "}
@@ -431,9 +454,9 @@ export function ApplicationForm({ intro }: { intro?: ReactNode }) {
           <Consent name="marketingOptIn" id={id("marketingOptIn")}>
             Optional: I&apos;d like to receive occasional MIDNIGHT news and event announcements by email.
           </Consent>
-        </fieldset>
+        </fieldset></div>
 
-        <div className="space-y-4 border-t border-line pt-10">
+        <div className="space-y-4 pt-4">
           {formError && (
             <p role="alert" className="flex items-start gap-3 rounded-[var(--radius-ctl)] border border-danger/40 bg-danger/[0.05] px-4 py-3 text-sm text-danger">{formError}</p>
           )}
@@ -449,9 +472,34 @@ export function ApplicationForm({ intro }: { intro?: ReactNode }) {
   );
 }
 
+const CARD = "rounded-[var(--radius-panel)] border border-line bg-ink-2/45 p-5 shadow-[0_1px_0_rgb(244_240_233_/_0.03)_inset] sm:p-8";
+
+function Steps({ steps, doneCount }: { steps: { title: string; done: boolean }[]; doneCount: number }) {
+  return (
+    <div className="mb-2">
+      <p className="sr-only" aria-live="polite">{doneCount} of {steps.length} sections complete</p>
+      <ol aria-hidden="true" className="grid grid-cols-3 gap-3">
+        {steps.map((st, i) => (
+          <li key={st.title}>
+            <span className="relative block h-0.5 overflow-hidden rounded-full bg-line">
+              <span className={`absolute inset-y-0 left-0 bg-ivory transition-[width] duration-500 ease-out ${st.done ? "w-full" : "w-0"}`} />
+            </span>
+            <span className={`mt-3 flex items-center gap-2 text-small transition-colors ${st.done ? "text-ivory" : "text-mute"}`}>
+              <span className={`flex size-4 shrink-0 items-center justify-center rounded-full border text-[0.6rem] tabular-nums transition-colors ${st.done ? "border-ivory bg-ivory text-ink" : "border-line-strong"}`}>
+                {st.done ? <CheckIcon className="size-2.5" /> : i + 1}
+              </span>
+              <span className="truncate">{st.title}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
 function Legend({ n, title, description }: { n: number; title: string; description: string }) {
   return (
-    <legend className="mb-8 flex w-full items-start gap-4 border-b border-line pb-5">
+    <legend className="mb-7 flex w-full items-start gap-4 border-b border-line pb-5">
       <span aria-hidden="true" className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full border border-line-strong text-xs tabular-nums text-ivory">{n}</span>
       <span>
         <span className="title block text-[1.25rem]">{title}</span>

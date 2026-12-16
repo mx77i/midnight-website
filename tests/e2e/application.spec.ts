@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import path from "node:path";
 import { resetRateLimits, service } from "./helpers";
 
-const PHOTO = path.join(__dirname, "../../public/images/preview/g-bmw.jpg");
+const PHOTO = path.join(__dirname, "fixtures/car.jpg");
 const FAKE = path.join(__dirname, "fixtures/not-an-image.jpg");
 
 async function fill(page: Page, email: string, opts: { photo?: string } = {}) {
