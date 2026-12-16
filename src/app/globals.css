@@ -146,6 +146,23 @@
 .hero-copy > *:nth-child(3) { animation-delay: 280ms; }
 .hero-copy > *:nth-child(4) { animation-delay: 420ms; }
 
+/* Hero slideshow: slow crossfade with a gentle settle; the bar shows time to the next car. */
+.hero-slide {
+  opacity: 0;
+  transition: opacity 1100ms var(--ease-out-soft);
+}
+.hero-slide img {
+  transform: scale(1.06);
+  transition: transform 6000ms linear;
+}
+.hero-slide[data-active] { opacity: 1; }
+.hero-slide[data-active] img { transform: scale(1); }
+.hero-progress { width: 0; }
+.hero-progress[data-state="done"] { width: 100%; }
+.hero-progress[data-state="running"] { animation: hero-progress var(--hero-interval) linear both; }
+.hero-progress[data-state="paused"] { width: 100%; }
+@keyframes hero-progress { from { width: 0; } to { width: 100%; } }
+
 /* Headline lines rise out of a mask, once, on load. */
 .line-mask { display: block; overflow: hidden; padding-bottom: 0.04em; }
 .line-mask > span { display: block; animation: line-in 1100ms var(--ease-out-soft) both; }
@@ -206,6 +223,7 @@ dialog[open]::backdrop { background: rgb(8 9 11 / 0.74); }
   html { scroll-behavior: auto; }
   .reveal, .reveal[data-visible="true"] { opacity: 1; transform: none; transition: none; }
   .hero-image, .hero-copy > *, .line-mask > span { animation: none; }
+  .hero-slide img { transform: none !important; }
   *, *::before, *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; }
   .spinner { animation-duration: 1400ms !important; }
 }

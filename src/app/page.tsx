@@ -6,14 +6,17 @@ import { ArrowRight, ArrowUpRight, LockIcon } from "@/components/ui/Icons";
 import { Reveal } from "@/components/ui/Reveal";
 import { getGallery, getHomepageEvent, getPublicSettings, publicMediaUrl, type PublicEvent, type PublicSettings } from "@/lib/public-data";
 import { formatEventDate } from "@/lib/format";
-import hero from "../../public/images/photo/hero.jpg";
-import heroPortrait from "../../public/images/photo/hero-portrait.jpg";
-import amgFuel from "../../public/images/photo/amg-fuel.jpg";
+import { HeroSlideshow, type HeroSlide } from "@/components/site/HeroSlideshow";
+import heroGt3rs from "../../public/images/photo/hero-gt3rs.jpg";
+import heroM5 from "../../public/images/photo/hero-m5.jpg";
+import heroE63s from "../../public/images/photo/hero-e63s.jpg";
+import heroSf90 from "../../public/images/photo/hero-sf90.jpg";
+import clsRear from "../../public/images/photo/cls-rear.jpg";
+import drivesAventador from "../../public/images/photo/drives-aventador.jpg";
+import communityLineup from "../../public/images/photo/community-lineup.jpg";
 import drives911 from "../../public/images/photo/drives-911.jpg";
-import threeM from "../../public/images/photo/three-m.jpg";
-import gClassTunnel from "../../public/images/photo/g-class-tunnel.jpg";
 import m4AngelEyes from "../../public/images/photo/m4-angel-eyes.jpg";
-import gt3rsNight from "../../public/images/photo/gt3rs-night.jpg";
+import sClassNight from "../../public/images/photo/s-class-night.jpg";
 import g63Street from "../../public/images/photo/g63-street.jpg";
 import s1000rr from "../../public/images/photo/s1000rr.jpg";
 import r8Night from "../../public/images/photo/r8-night.jpg";
@@ -26,16 +29,16 @@ const DEFAULT_ABOUT =
   "MIDNIGHT brings together like-minded drivers and riders through curated drives, automotive meets, and shared experiences. Built around a genuine passion for the machines and the people behind them.";
 
 const PILLARS: { title: string; body: string; image: StaticImageData; alt: string }[] = [
-  { title: "Drives", body: "Curated road drives and destination experiences across the UAE and beyond. Early starts, good roads, a considered pace.", image: drives911, alt: "A black Porsche 911 driving down a city street at night" },
-  { title: "Community", body: "A network of enthusiasts connected by a shared passion, not by what they drive. Members look out for one another.", image: threeM, alt: "Three BMW M cars parked side by side on a rooftop at night" },
-  { title: "Culture", body: "Automotive photography, collaborations and experiences beyond the road, with the design and craft that make these machines special.", image: gClassTunnel, alt: "A black Mercedes-AMG G-Class with lit headlights in a concrete tunnel" },
+  { title: "Drives", body: "Curated road drives and destination experiences across the UAE and beyond. Early starts, good roads, a considered pace.", image: drivesAventador, alt: "A black Lamborghini Aventador speeding through Amsterdam at night" },
+  { title: "Community", body: "A network of enthusiasts connected by a shared passion, not by what they drive. Members look out for one another.", image: communityLineup, alt: "A BMW M3 leading two other cars down a lamp-lit street at night" },
+  { title: "Culture", body: "Automotive photography, collaborations and experiences beyond the road, with the design and craft that make these machines special.", image: drives911, alt: "A black Porsche 911 driving at night" },
 ];
 
 // Licensed stock photography (Unsplash), used as mood imagery only. Replaced automatically
 // as soon as real MIDNIGHT photography is uploaded in Settings → Gallery.
 const PREVIEW_GALLERY: { id: string; src: StaticImageData; alt: string; position?: string }[] = [
   { id: "p1", src: m4Orange, alt: "An orange BMW M4 under car park lights at night" },
-  { id: "p2", src: gt3rsNight, alt: "Rear of a Porsche 911 GT3 RS at night in Abu Dhabi" },
+  { id: "p2", src: sClassNight, alt: "A silver Mercedes-Benz at speed through Munich at night" },
   { id: "p3", src: r8Night, alt: "A yellow Audi R8 parked at night" },
   { id: "p4", src: s1000rr, alt: "A BMW S1000RR motorcycle at night" },
   { id: "p5", src: g63Street, alt: "A Mercedes-AMG G63 on a wet city street at night" },
@@ -60,20 +63,18 @@ export default async function HomePage() {
   );
 }
 
+const HERO_SLIDES: HeroSlide[] = [
+  { src: heroGt3rs, label: "Porsche 911 GT3 RS", alt: "A white Porsche 911 GT3 RS at a fuel station at night", mobile: "40% 50%", desktop: "50% 55%" },
+  { src: heroM5, label: "BMW M5", alt: "A black BMW M5 Competition outside a garage at night", mobile: "50% 52%", desktop: "50% 52%" },
+  { src: heroE63s, label: "Mercedes-AMG E63 S", alt: "Rear of a black Mercedes-AMG E63 S on a wet street at night", mobile: "50% 40%", desktop: "50% 34%" },
+  { src: heroSf90, label: "Ferrari SF90", alt: "A Ferrari SF90 Spider in a lit showroom at night", mobile: "55% 60%", desktop: "50% 58%" },
+];
+
 const SHELL = "mx-auto max-w-[96rem] px-5 sm:px-8 lg:px-12";
 
 function Hero({ applicationsOpen }: { applicationsOpen: boolean }) {
   return (
     <section aria-labelledby="hero-title" className="relative isolate flex min-h-[max(38rem,100svh)] flex-col overflow-hidden">
-      <div aria-hidden="true" className="absolute inset-0 -z-10">
-        <Image src={heroPortrait} alt="" priority sizes="100vw" placeholder="blur" className="hero-image size-full object-cover object-[50%_55%] md:hidden" />
-        <Image src={hero} alt="" priority sizes="100vw" placeholder="blur" className="hero-image hidden size-full object-cover object-[50%_62%] md:block" />
-        {/* Quiet the sky under the headline and the road under the copy. */}
-        <div className="absolute inset-x-0 top-0 h-[55%] bg-gradient-to-b from-ink/80 via-ink/35 to-transparent" />
-        <div className="absolute inset-x-0 bottom-0 h-[45%] bg-gradient-to-t from-ink via-ink/60 to-transparent" />
-      </div>
-      <span className="sr-only">A black sports car parked on an open road at dusk.</span>
-
       <div className={`${SHELL} flex w-full flex-1 flex-col justify-between pb-8 pt-24 sm:pb-12 sm:pt-32`}>
         <h1 id="hero-title" className="display text-[clamp(2.6rem,12.4vw,4.5rem)] sm:text-[clamp(3.5rem,8vw,6rem)] md:text-[clamp(3.5rem,6.6vw,8rem)]">
           <span className="line-mask"><span>Driven by</span></span>{" "}
@@ -81,6 +82,8 @@ function Hero({ applicationsOpen }: { applicationsOpen: boolean }) {
           <span className="line-mask"><span>passion.</span></span>
         </h1>
 
+        <div className="flex flex-col gap-8 sm:gap-10">
+        <HeroSlideshow slides={HERO_SLIDES} />
         <div className="hero-copy grid gap-8 lg:grid-cols-12 lg:items-end">
           <p className="max-w-sm text-body leading-relaxed text-ivory/85 sm:text-base lg:col-span-5">
             A curated automotive community for European performance cars and sport motorcycles. Based in Dubai.
@@ -96,6 +99,7 @@ function Hero({ applicationsOpen }: { applicationsOpen: boolean }) {
               Discover MIDNIGHT
             </ButtonLink>
           </div>
+        </div>
         </div>
       </div>
     </section>
@@ -132,7 +136,7 @@ function About({ text }: { text: string }) {
         </div>
         <Reveal className="relative md:col-span-5 md:mt-28">
           <div className="relative aspect-[4/5] overflow-hidden bg-ink-3">
-            <Image src={amgFuel} alt="A black Mercedes-AMG at a fuel station at night" fill sizes="(min-width: 768px) 40vw, 100vw" placeholder="blur" className="object-cover object-[60%_center]" />
+            <Image src={clsRear} alt="Rear view of a black Mercedes-Benz CLS" fill sizes="(min-width: 768px) 40vw, 100vw" placeholder="blur" className="object-cover object-[60%_center]" />
           </div>
         </Reveal>
       </div>
