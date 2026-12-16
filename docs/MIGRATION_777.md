@@ -2,8 +2,16 @@
 
 Migration file: [`supabase/migrations/20261217000000_car_club_777.sql`](../supabase/migrations/20261217000000_car_club_777.sql)
 
-**Status: applied and tested on local Supabase only. Not applied to production.** It needs the owner's approval
-before it is run on the live project `midnight-club` (ref `rlxrbbkaupysrojwbkci`).
+**Status: applied to production on 16 Dec 2026, 23:35 UTC (17 Dec, 03:35 Dubai)**, with the owner's approval, on the
+live project `midnight-club` (ref `rlxrbbkaupysrojwbkci`). It is recorded there as version `20261216233554 car_club_777`.
+The repository file is `20261217000000`, so before any `supabase db push` run
+`npx supabase migration repair --status applied 20261216000000 20261216000100 20261217000000`. The file is
+idempotent, so re-running it would also be harmless.
+
+A copy of the live data and the old definitions was saved first (logical snapshot, kept outside the repository
+because it holds personal data). Verified afterwards: both applications are unchanged (`MAC-` references,
+`other_vehicle = false`, no notes), 5 new columns, the new checks, `public_events()` callable by visitors, 1 admin
+and 2 stored photos still there, and no new security advisor findings beyond the expected `public_events()` notice.
 
 ## 1. Audit of the live project (read-only, 16 Dec 2026)
 
