@@ -2,22 +2,23 @@
 
 Licensed under the Unsplash License (free for commercial use, no attribution required; credited here anyway).
 Used as mood imagery only. None of these photographs show MIDNIGHT members or MIDNIGHT events, and the site
-never captions them as such. Images were resized and lightly desaturated to sit in the black / off-white palette.
+never captions them as such. All are night-time urban shots of German performance cars, a BMW motorcycle and
+supercars. Images were resized and lightly desaturated to sit in the black / off-white palette.
 
-| File | Photographer | Unsplash photo id |
-|---|---|---|
-| hero.jpg | Jack White | photo-1732624697703-c5b0d3110cb4 |
-| hero-portrait.jpg | Jack White | photo-1732624696118-27404ef1f753 |
-| gt3rs-sunset.jpg | Jack White | photo-1732624696692-a841984e9b99 |
-| mountain-road.jpg | Jack White | photo-1712003430285-5c9761380929 |
-| headlight.jpg | Ian Anderson | photo-1609903730357-fc7951f05910 |
-| three-m.jpg | eloy | photo-1577953028278-332c8733c394 |
-| taillight.jpg | Asdrubal luna | photo-1589270618430-e2e652059aac |
-| dusk-road.jpg | Gökhan Topel | photo-1711997956142-6b03021757ae |
-| m4-front.jpg | Mathew Antony | photo-1728060838443-691dc6279245 |
-| superbike.jpg | Conor Luddy | photo-1578047798395-2cbf6263c467 |
-| turbo-snow.jpg | redcharlie | photo-1611651336487-802fe164d3e5 |
-| garage-lights.jpg | Ville Kaisla | photo-1567808291548-fc3ee04dbcf0 |
+| File | Subject | Photographer | Unsplash photo id |
+|---|---|---|---|
+| hero.jpg | Mercedes-AMG E53, Lyon | Alexis AMZ DA CRUZ | photo-1623927932009-9d23724d77eb |
+| hero-portrait.jpg | Audi RS3, city street | Alexis AMZ DA CRUZ | photo-1711420843002-5a845d8ca732 |
+| amg-fuel.jpg | Mercedes-AMG at a fuel station | Viktor Theo | photo-1544567430-993e6cead679 |
+| drives-911.jpg | Porsche 911 (992) | Franco Debartolo | photo-1715733965684-81ad72895d60 |
+| three-m.jpg | Three BMW M saloons | eloy | photo-1577953028278-332c8733c394 |
+| g-class-tunnel.jpg | Mercedes-AMG G-Class in a tunnel | Alexis AMZ DA CRUZ | photo-1709072245760-ec5b9a6b9f9b |
+| m4-angel-eyes.jpg | BMW M4 headlights | Volodymyr Proskurovskyi | photo-1634215000930-86336716c866 |
+| gt3rs-night.jpg | Porsche 911 GT3 RS, Abu Dhabi | Salman Sidheek | photo-1761285713453-cb6ea5e56544 |
+| g63-street.jpg | Mercedes-AMG G63, wet street | Alexis AMZ DA CRUZ | photo-1709072245768-3cd68e00fbd9 |
+| s1000rr.jpg | BMW S1000RR | penta sathwik | photo-1661842443336-511d46db2225 |
+| r8-night.jpg | Audi R8 | Callum Hill | photo-1623659248894-1a0272243054 |
+| m4-orange.jpg | BMW M4 | Erik Mclean | photo-1593142872017-99d7630f5ae6 |
+| garage-a6.jpg | Audi A6, parking garage | Steven Shi | photo-1678047047743-77cc1d6ffaf5 |
 
-Each image is viewable at `https://unsplash.com/photos/<id without the "photo-" prefix>` via search, or
-`https://images.unsplash.com/<photo id>`.
+Each image is viewable at `https://images.unsplash.com/<photo id>`.

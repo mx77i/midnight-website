@@ -5,7 +5,7 @@ import { Footer } from "@/components/site/Footer";
 import { Logo } from "@/components/Logo";
 import { ApplicationForm } from "./ApplicationForm";
 import { getPublicSettings } from "@/lib/public-data";
-import garage from "../../../public/images/photo/garage-lights.jpg";
+import garage from "../../../public/images/photo/garage-a6.jpg";
 
 export const metadata: Metadata = {
   title: "Membership application",

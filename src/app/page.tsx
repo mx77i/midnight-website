@@ -8,16 +8,16 @@ import { getGallery, getHomepageEvent, getPublicSettings, publicMediaUrl, type P
 import { formatEventDate } from "@/lib/format";
 import hero from "../../public/images/photo/hero.jpg";
 import heroPortrait from "../../public/images/photo/hero-portrait.jpg";
-import headlight from "../../public/images/photo/headlight.jpg";
-import mountainRoad from "../../public/images/photo/mountain-road.jpg";
+import amgFuel from "../../public/images/photo/amg-fuel.jpg";
+import drives911 from "../../public/images/photo/drives-911.jpg";
 import threeM from "../../public/images/photo/three-m.jpg";
-import taillight from "../../public/images/photo/taillight.jpg";
-import duskRoad from "../../public/images/photo/dusk-road.jpg";
-import gt3rs from "../../public/images/photo/gt3rs-sunset.jpg";
-import m4Front from "../../public/images/photo/m4-front.jpg";
-import superbike from "../../public/images/photo/superbike.jpg";
-import turboSnow from "../../public/images/photo/turbo-snow.jpg";
-import garageLights from "../../public/images/photo/garage-lights.jpg";
+import gClassTunnel from "../../public/images/photo/g-class-tunnel.jpg";
+import m4AngelEyes from "../../public/images/photo/m4-angel-eyes.jpg";
+import gt3rsNight from "../../public/images/photo/gt3rs-night.jpg";
+import g63Street from "../../public/images/photo/g63-street.jpg";
+import s1000rr from "../../public/images/photo/s1000rr.jpg";
+import r8Night from "../../public/images/photo/r8-night.jpg";
+import m4Orange from "../../public/images/photo/m4-orange.jpg";
 
 // Content is edited from the dashboard; refresh at least every minute (admin edits revalidate instantly).
 export const revalidate = 60;
@@ -26,19 +26,19 @@ const DEFAULT_ABOUT =
   "MIDNIGHT brings together like-minded drivers and riders through curated drives, automotive meets, and shared experiences. Built around a genuine passion for the machines and the people behind them.";
 
 const PILLARS: { title: string; body: string; image: StaticImageData; alt: string }[] = [
-  { title: "Drives", body: "Curated road drives and destination experiences across the UAE and beyond. Early starts, good roads, a considered pace.", image: mountainRoad, alt: "A car on a winding mountain road seen from above" },
-  { title: "Community", body: "A network of enthusiasts connected by a shared passion, not by what they drive. Members look out for one another.", image: threeM, alt: "Three performance saloons parked side by side at night" },
-  { title: "Culture", body: "Automotive photography, collaborations and experiences beyond the road, with the design and craft that make these machines special.", image: taillight, alt: "The rear light bar of a sports car in the rain" },
+  { title: "Drives", body: "Curated road drives and destination experiences across the UAE and beyond. Early starts, good roads, a considered pace.", image: drives911, alt: "A black Porsche 911 driving down a city street at night" },
+  { title: "Community", body: "A network of enthusiasts connected by a shared passion, not by what they drive. Members look out for one another.", image: threeM, alt: "Three BMW M cars parked side by side on a rooftop at night" },
+  { title: "Culture", body: "Automotive photography, collaborations and experiences beyond the road, with the design and craft that make these machines special.", image: gClassTunnel, alt: "A black Mercedes-AMG G-Class with lit headlights in a concrete tunnel" },
 ];
 
 // Licensed stock photography (Unsplash), used as mood imagery only. Replaced automatically
 // as soon as real MIDNIGHT photography is uploaded in Settings → Gallery.
 const PREVIEW_GALLERY: { id: string; src: StaticImageData; alt: string; position?: string }[] = [
-  { id: "p1", src: gt3rs, alt: "Rear three-quarter view of a sports car at sunset" },
-  { id: "p2", src: turboSnow, alt: "A grey sports car on a wet cobbled street in the snow" },
-  { id: "p3", src: m4Front, alt: "Headlights of a dark performance coupe" },
-  { id: "p4", src: superbike, alt: "A black sport motorcycle in an empty car park" },
-  { id: "p5", src: garageLights, alt: "A car under strip lights in an underground garage", position: "50% 78%" },
+  { id: "p1", src: m4Orange, alt: "An orange BMW M4 under car park lights at night" },
+  { id: "p2", src: gt3rsNight, alt: "Rear of a Porsche 911 GT3 RS at night in Abu Dhabi" },
+  { id: "p3", src: r8Night, alt: "A yellow Audi R8 parked at night" },
+  { id: "p4", src: s1000rr, alt: "A BMW S1000RR motorcycle at night" },
+  { id: "p5", src: g63Street, alt: "A Mercedes-AMG G63 on a wet city street at night" },
 ];
 
 export default async function HomePage() {
@@ -132,7 +132,7 @@ function About({ text }: { text: string }) {
         </div>
         <Reveal className="relative md:col-span-5 md:mt-28">
           <div className="relative aspect-[4/5] overflow-hidden bg-ink-3">
-            <Image src={headlight} alt="Close-up of a classic sports car's round headlight" fill sizes="(min-width: 768px) 40vw, 100vw" placeholder="blur" className="object-cover object-[60%_center]" />
+            <Image src={amgFuel} alt="A black Mercedes-AMG at a fuel station at night" fill sizes="(min-width: 768px) 40vw, 100vw" placeholder="blur" className="object-cover object-[60%_center]" />
           </div>
         </Reveal>
       </div>
@@ -182,7 +182,7 @@ function Pillars() {
 
 function NextDrive({ event, settings }: { event: PublicEvent | null; settings: PublicSettings }) {
   const when = event?.starts_at ? formatEventDate(event.starts_at) : null;
-  const image = event?.image_path ? publicMediaUrl(event.image_path) : duskRoad;
+  const image = event?.image_path ? publicMediaUrl(event.image_path) : m4AngelEyes;
   return (
     <section id="events" aria-labelledby="events-title" className="relative isolate scroll-mt-20 overflow-hidden border-t border-line">
       <div aria-hidden="true" className="absolute inset-0 -z-10">
