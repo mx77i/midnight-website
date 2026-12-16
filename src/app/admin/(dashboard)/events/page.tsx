@@ -1,41 +1,79 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
-import { formatDateTime } from "@/lib/format";
+import { formatEventDate } from "@/lib/format";
+import { publicMediaUrl } from "@/lib/public-data";
 import { PageHeader } from "@/components/admin/PageHeader";
 import { StatusBadge } from "@/components/admin/StatusBadge";
+import { EmptyState, Panel } from "@/components/admin/ui";
 import { ButtonLink } from "@/components/ui/Button";
+import { CalendarIcon, ChevronRight, HomeIcon, LockIcon, PinIcon, PlusIcon } from "@/components/ui/Icons";
 
 export default async function EventsPage() {
   const { supabase } = await requireAdmin();
   const { data: events, error } = await supabase.from("events")
-    .select("id, title, starts_at, status, visibility, show_on_homepage")
+    .select("id, title, starts_at, status, visibility, show_on_homepage, location_name, image_path")
     .order("starts_at", { ascending: false, nullsFirst: true });
+  const newButton = <ButtonLink href="/admin/events/new"><PlusIcon /> New event</ButtonLink>;
+
   return (
-    <div className="space-y-10">
-      <PageHeader title="Events" description="The event marked for the homepage appears as “The next drive”." actions={<ButtonLink href="/admin/events/new">New event</ButtonLink>} />
-      {error ? <p role="alert" className="text-danger">Events could not be loaded.</p> : !events?.length ? (
-        <div className="border border-dashed border-line px-6 py-16 text-center">
-          <p>No events yet.</p>
-          <p className="mt-2 text-sm text-mute">Until you add one, the homepage says “Something is in the works.”</p>
-        </div>
-      ) : (
-        <ul className="divide-y divide-line border-y border-line">
-          {events.map((e) => (
-            <li key={e.id}>
-              <Link href={`/admin/events/${e.id}`} className="flex flex-col gap-2 py-5 hover:bg-ink-2 sm:flex-row sm:items-center sm:justify-between sm:px-2">
-                <span>
-                  <span className="block font-medium">{e.title}</span>
-                  <span className="block text-sm text-mute">{e.starts_at ? formatDateTime(e.starts_at) : "Date to be announced"} · {e.visibility === "members" ? "Members only" : "Public"}</span>
-                </span>
-                <span className="flex items-center gap-2">
-                  {e.show_on_homepage && <span className="text-[0.625rem] uppercase tracking-[0.16em] text-ivory">On homepage</span>}
-                  <StatusBadge status={e.status} />
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
+    <div className="space-y-8">
+      <PageHeader title="Events" description="Drives and meets. The event you mark for the homepage appears there as “The next drive”." actions={newButton} />
+
+      <Panel as="div" className="overflow-hidden">
+        {error ? (
+          <p role="alert" className="px-6 py-10 text-danger">Events could not be loaded.</p>
+        ) : !events?.length ? (
+          <EmptyState
+            icon={<CalendarIcon className="size-[18px]" />}
+            title="No events yet."
+            body="Until you add one, the homepage says “Something is in the works.”"
+            action={<ButtonLink href="/admin/events/new" variant="secondary" size="sm"><PlusIcon /> Create the first event</ButtonLink>}
+          />
+        ) : (
+          <ul className="divide-y divide-line">
+            {events.map((e) => {
+              const when = e.starts_at ? formatEventDate(e.starts_at) : null;
+              const [day, month] = when ? [when.date.split(" ")[0], when.date.split(" ")[1]?.slice(0, 3)] : [null, null];
+              return (
+                <li key={e.id}>
+                  <Link href={`/admin/events/${e.id}`} className="group flex items-center gap-4 p-4 transition-colors duration-150 hover:bg-ink-3 sm:gap-5 sm:px-5">
+                    <span className="relative hidden h-20 w-32 shrink-0 overflow-hidden rounded-[var(--radius-ctl)] bg-ink-3 sm:block">
+                      {e.image_path ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={publicMediaUrl(e.image_path)} alt="" loading="lazy" className="size-full object-cover" />
+                      ) : (
+                        <span className="flex size-full items-center justify-center text-faint"><CalendarIcon /></span>
+                      )}
+                    </span>
+                    <span className="flex w-12 shrink-0 flex-col items-center rounded-[var(--radius-ctl)] border border-line py-1.5 text-center sm:hidden">
+                      <span className="title text-lg leading-none tabular-nums">{day ?? "—"}</span>
+                      <span className="mt-1 text-[0.6875rem] uppercase text-mute">{month ?? "TBA"}</span>
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-body font-medium text-ivory">{e.title}</span>
+                      <span className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-small text-mute">
+                        <span className="tabular-nums">{when ? `${when.weekday.slice(0, 3)}, ${when.date} · ${when.time}` : "Date to be announced"}</span>
+                        <span className="inline-flex items-center gap-1.5">
+                          {e.visibility === "members" ? <><LockIcon /> Members only</> : <><PinIcon /> {e.location_name || "Location to be announced"}</>}
+                        </span>
+                      </span>
+                      <span className="mt-2.5 flex flex-wrap items-center gap-2">
+                        <StatusBadge status={e.status} />
+                        {e.show_on_homepage && (
+                          <span className="inline-flex h-6 items-center gap-1.5 rounded-full border border-ivory/35 px-2.5 text-xs font-medium text-ivory"><HomeIcon /> On homepage</span>
+                        )}
+                      </span>
+                    </span>
+                    <span className="hidden items-center gap-1 text-sm text-mute transition-colors group-hover:text-ivory sm:flex">
+                      Edit <ChevronRight className="size-4" />
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </Panel>
     </div>
   );
 }

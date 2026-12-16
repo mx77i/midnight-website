@@ -93,7 +93,7 @@ test("reject with a private note, and request more information", async ({ page }
   await expect(page.getByRole("dialog")).toBeHidden();
 
   await page.goto(`/admin/applications/${b.id}`);
-  await page.getByRole("button", { name: "Request more info" }).click();
+  await page.getByRole("button", { name: "Request information" }).click();
   // An empty message is blocked (the dialog stays open).
   await page.getByRole("dialog").getByRole("button", { name: "Send request" }).click();
   await expect(page.getByRole("dialog")).toBeVisible();

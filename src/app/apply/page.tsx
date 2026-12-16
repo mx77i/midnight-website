@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
+import { Logo } from "@/components/Logo";
 import { ApplicationForm } from "./ApplicationForm";
 import { getPublicSettings } from "@/lib/public-data";
+import garage from "../../../public/images/photo/garage-lights.jpg";
 
 export const metadata: Metadata = {
   title: "Membership application",
@@ -10,29 +13,61 @@ export const metadata: Metadata = {
 };
 export const dynamic = "force-dynamic";
 
+const FACTS = [
+  { k: "Membership", v: "Free to join" },
+  { k: "Review", v: "Every application is read individually" },
+  { k: "For", v: "European performance cars and sport motorcycles" },
+];
+
 export default async function ApplyPage() {
   const settings = await getPublicSettings();
   return (
     <>
-      <Header solid />
-      <main id="main" className="mx-auto max-w-2xl px-5 pb-24 pt-32 sm:px-8 sm:pt-40">
-        <h1 className="display text-[1.75rem] sm:text-4xl">Membership application</h1>
-        <p className="mt-5 leading-relaxed text-ivory/85">
-          Apply to join MIDNIGHT. Our community is built for enthusiasts of European performance cars and sport
-          motorcycles.
-        </p>
-        <p className="mt-4 inline-block border-l border-line-strong pl-3 text-sm text-mute">
-          Membership is free. Every application is reviewed individually.
-        </p>
-        <div className="mt-14">
-          {settings.applications_open ? (
-            <ApplicationForm />
-          ) : (
-            <div role="status" className="border-t border-line pt-10">
-              <h2 className="text-xl">Applications are currently closed.</h2>
-              <p className="mt-4 text-mute">Please check back soon, or follow MIDNIGHT on Instagram for news on when they reopen.</p>
-            </div>
-          )}
+      <Header />
+      <main id="main" className="lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        {/* Photographic introduction: compact band on mobile, sticky panel on desktop. */}
+        <aside aria-label="About membership" className="relative isolate overflow-hidden lg:sticky lg:top-0 lg:h-dvh">
+          <Image src={garage} alt="" priority placeholder="blur" fill sizes="(min-width: 1024px) 42vw, 100vw" className="hero-image -z-10 object-cover object-[50%_62%] lg:object-[50%_70%]" />
+          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/55 to-ink/30" />
+          <div className="flex min-h-[17rem] flex-col justify-end px-5 pb-6 pt-24 sm:min-h-[22rem] sm:px-8 lg:h-full lg:px-12 lg:pb-12">
+            <Logo variant="monogram" className="w-11" />
+            <p className="display mt-6 hidden max-w-md text-[clamp(1.9rem,3.4vw,3.25rem)] lg:block">Membership by application.</p>
+            <p className="mt-4 text-sm text-ivory/80 lg:hidden">Free to join. Every application is read individually.</p>
+            <dl className="mt-10 hidden max-w-md gap-4 border-t border-ivory/15 pt-6 text-sm lg:grid">
+              {FACTS.map((f) => (
+                <div key={f.k} className="grid grid-cols-[7rem_1fr] gap-4">
+                  <dt className="text-mute">{f.k}</dt>
+                  <dd className="text-ivory/90">{f.v}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </aside>
+
+        <div className="px-5 pb-24 pt-10 sm:px-8 lg:px-16 lg:pb-32 lg:pt-36 xl:px-24">
+          <div className="mx-auto max-w-[38rem] lg:mx-0">
+            {settings.applications_open ? (
+              <ApplicationForm
+                intro={
+                  <header className="mb-14">
+                    <h1 className="display text-[clamp(2rem,4.6vw,3.25rem)]">Membership application</h1>
+                    <p className="mt-6 max-w-lg text-[1.0625rem] leading-relaxed text-ivory/80">
+                      Tell us about yourself and what you drive. It takes about three minutes. Membership is free and every
+                      application is reviewed individually.
+                    </p>
+                  </header>
+                }
+              />
+            ) : (
+              <>
+                <h1 className="display text-[clamp(2rem,4.6vw,3.25rem)]">Membership application</h1>
+                <div role="status" className="mt-10 rounded-[var(--radius-panel)] border border-line bg-ink-2 p-6 sm:p-8">
+                  <h2 className="title text-xl">Applications are currently closed.</h2>
+                  <p className="mt-3 leading-relaxed text-mute">Please check back soon, or follow MIDNIGHT on Instagram for news on when they reopen.</p>
+                </div>
+              </>
+            )}
+          </div>
         </div>
       </main>
       <Footer settings={settings} />

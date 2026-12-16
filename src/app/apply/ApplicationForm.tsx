@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { createClient } from "@/lib/supabase/browser";
 import { MANUFACTURERS, OTHER, modelsFor, modelYears, type VehicleType } from "@/lib/vehicles";
 import { ALLOWED_PHOTO_TYPES, MAX_PHOTO_BYTES } from "@/lib/validation";
-import { Field, Input, Select, Textarea, describedBy } from "@/components/ui/Field";
-import { Button } from "@/components/ui/Button";
-import { BikeIcon, CarIcon, CheckIcon, UploadIcon } from "@/components/ui/Icons";
+import { Field, FieldError, Input, Select, Textarea, describedBy } from "@/components/ui/Field";
+import { Button, ButtonLink } from "@/components/ui/Button";
+import { ArrowLeft, ArrowRight, BikeIcon, CarIcon, CheckIcon, ImageIcon } from "@/components/ui/Icons";
 
 type Errors = Record<string, string>;
 type Status = "idle" | "uploading" | "submitting" | "done";
@@ -23,7 +23,7 @@ function fileType(f: File): string | null {
   return null;
 }
 
-export function ApplicationForm() {
+export function ApplicationForm({ intro }: { intro?: ReactNode }) {
   const uid = useId();
   const [submissionKey] = useState(() => crypto.randomUUID());
   const [startedAt] = useState(() => Date.now());
@@ -39,6 +39,7 @@ export function ApplicationForm() {
   const [photo, setPhoto] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [previewFailed, setPreviewFailed] = useState(false);
+  const [dragging, setDragging] = useState(false);
   const uploaded = useRef<{ file: File; path: string } | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
@@ -80,6 +81,18 @@ export function ApplicationForm() {
     setPhoto(f);
     setPreviewFailed(false);
     setPreviewUrl(URL.createObjectURL(f));
+  }
+
+  function removePhoto() {
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    setPhoto(null);
+    setPreviewUrl(null);
+    setPreviewFailed(false);
+    uploaded.current = null;
+    if (fileInput.current) {
+      fileInput.current.value = "";
+      fileInput.current.focus();
+    }
   }
 
   function validateClient(fd: FormData): Errors {
@@ -196,23 +209,40 @@ export function ApplicationForm() {
 
   if (status === "done" && reference) {
     return (
-      <div ref={resultRef} tabIndex={-1} role="status" className="py-6 outline-none">
-        <span className="inline-flex size-12 items-center justify-center border border-line-strong">
-          <CheckIcon className="size-5" />
+      <div ref={resultRef} tabIndex={-1} role="status" className="outline-none">
+        <span aria-hidden="true" className="flex size-14 items-center justify-center rounded-full border border-ivory/30 text-ivory">
+          <CheckIcon className="size-6" />
         </span>
-        <h2 className="display mt-8 text-2xl sm:text-3xl">Application received.</h2>
-        <p className="mt-6 max-w-lg leading-relaxed text-ivory/85">
+        <h2 className="display mt-10 text-[clamp(2.25rem,5.2vw,3.75rem)]">Application received.</h2>
+        <p className="mt-6 max-w-lg text-[1.0625rem] leading-relaxed text-ivory/85">
           Thank you for applying to MIDNIGHT. Your application is now under review. We will contact you using the
           details provided.
         </p>
-        <dl className="mt-10 border-y border-line py-6">
-          <dt className="eyebrow">Your reference</dt>
-          <dd className="mt-3 font-medium tracking-[0.14em] text-ivory" data-testid="application-reference">{reference}</dd>
+
+        <dl className="mt-12 rounded-[var(--radius-panel)] border border-line bg-ink-2 p-6 sm:p-8">
+          <dt className="text-sm text-mute">Your application reference</dt>
+          <dd className="title mt-3 text-[1.75rem] tracking-[0.06em] text-ivory sm:text-[2rem]" data-testid="application-reference">{reference}</dd>
+          <dd className="mt-4 text-sm leading-relaxed text-mute">Keep this reference if you need to contact us about your application.</dd>
         </dl>
-        <p className="mt-6 text-sm text-mute">Please keep this reference if you need to contact us about your application.</p>
-        <Link href="/" className="mt-10 inline-block border-b border-line-strong pb-1 text-xs uppercase tracking-[0.2em] hover:border-ivory">
+
+        <ol className="mt-12 space-y-0 border-t border-line">
+          {[
+            ["Review", "Your details and vehicle are reviewed individually by the club."],
+            ["Decision", "We contact you using the details you provided once a decision is made."],
+            ["Welcome", "Once approved, you join the MIDNIGHT member list."],
+          ].map(([t, d], i) => (
+            <li key={t} className="grid grid-cols-[2.5rem_1fr] gap-2 border-b border-line py-5 sm:grid-cols-[2.5rem_9rem_1fr]">
+              <span className="text-sm tabular-nums text-faint">{String(i + 1).padStart(2, "0")}</span>
+              <span className="font-medium text-ivory">{t}</span>
+              <span className="col-start-2 text-body leading-relaxed text-mute sm:col-start-3">{d}</span>
+            </li>
+          ))}
+        </ol>
+
+        <ButtonLink href="/" variant="secondary" size="lg" brand className="mt-12">
+          <ArrowLeft className="size-4 transition-transform duration-300 group-hover:-translate-x-1" />
           Back to MIDNIGHT
-        </Link>
+        </ButtonLink>
       </div>
     );
   }
@@ -221,178 +251,213 @@ export function ApplicationForm() {
   const err = (n: string) => errors[n];
 
   return (
-    <form ref={formRef} onSubmit={onSubmit} noValidate className="space-y-12" aria-busy={busy}>
-      {/* Honeypot: hidden from people and assistive tech. */}
-      <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
-        <label>Website<input type="text" name="website" tabIndex={-1} autoComplete="off" defaultValue="" /></label>
-      </div>
-
-      <fieldset className="space-y-6" disabled={busy}>
-        <legend className="eyebrow mb-6 block w-full border-b border-line pb-4">Personal details</legend>
-        <Field id={id("fullName")} label="Full name" required error={err("fullName")}>
-          <Input id={id("fullName")} name="fullName" autoComplete="name" placeholder="Enter your full name" maxLength={120}
-            aria-invalid={!!err("fullName")} aria-describedby={describedBy(id("fullName"), err("fullName"))} onChange={() => clearError("fullName")} />
-        </Field>
-        <Field id={id("instagram")} label="Instagram username" required error={err("instagram")}>
-          <div className="relative">
-            <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-mute">@</span>
-            <Input id={id("instagram")} name="instagram" autoComplete="off" autoCapitalize="none" spellCheck={false} placeholder="yourusername" maxLength={80} className="pl-9"
-              aria-invalid={!!err("instagram")} aria-describedby={describedBy(id("instagram"), err("instagram"))} onChange={() => clearError("instagram")} />
-          </div>
-        </Field>
-        <div className="grid gap-6 sm:grid-cols-2">
-          <Field id={id("email")} label="Email" required error={err("email")}>
-            <Input id={id("email")} name="email" type="email" inputMode="email" autoComplete="email" placeholder="you@example.com" maxLength={254}
-              aria-invalid={!!err("email")} aria-describedby={describedBy(id("email"), err("email"))} onChange={() => clearError("email")} />
-          </Field>
-          <Field id={id("whatsapp")} label="WhatsApp number" required error={err("whatsapp")} hint="Include your country code.">
-            <Input id={id("whatsapp")} name="whatsapp" type="tel" inputMode="tel" autoComplete="tel" placeholder="+971 50 123 4567" maxLength={24}
-              aria-invalid={!!err("whatsapp")} aria-describedby={describedBy(id("whatsapp"), err("whatsapp"), true)} onChange={() => clearError("whatsapp")} />
-          </Field>
-        </div>
-      </fieldset>
-
-      <fieldset className="space-y-6" disabled={busy}>
-        <legend className="eyebrow mb-6 block w-full border-b border-line pb-4">Vehicle details</legend>
-
-        <div role="radiogroup" aria-labelledby={id("vt-label")} aria-describedby={err("vehicleType") ? id("vt-error") : undefined}>
-          <p id={id("vt-label")} className="label-caps mb-2.5 text-ivory">Vehicle type <span aria-hidden="true" className="text-mute">*</span></p>
-          <div className="grid grid-cols-2 gap-3">
-            {(["car", "motorcycle"] as const).map((t) => (
-              <label key={t}
-                className="flex min-h-12 cursor-pointer items-center justify-center gap-3 border border-line text-xs font-medium uppercase tracking-[0.18em] transition-colors hover:border-line-strong has-[:checked]:border-ivory has-[:checked]:bg-ivory has-[:checked]:text-ink has-[:focus-visible]:outline has-[:focus-visible]:outline-1 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ivory">
-                <input type="radio" name="vehicleType" value={t} className="sr-only" checked={vehicleType === t}
-                  onChange={() => { setVehicleType(t); setManufacturer(""); setModel(""); clearError("vehicleType"); }} />
-                {t === "car" ? <CarIcon /> : <BikeIcon />}
-                {t === "car" ? "Car" : "Motorcycle"}
-              </label>
-            ))}
-          </div>
-          {err("vehicleType") && <p id={id("vt-error")} role="alert" className="mt-2 text-[0.8125rem] text-danger">{err("vehicleType")}</p>}
+    <>
+      {intro}
+      <form ref={formRef} onSubmit={onSubmit} noValidate className="space-y-16" aria-busy={busy}>
+        {/* Honeypot: hidden from people and assistive tech. */}
+        <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+          <label>Website<input type="text" name="website" tabIndex={-1} autoComplete="off" defaultValue="" /></label>
         </div>
 
-        <div className="grid gap-6 sm:grid-cols-2">
-          <Field id={id("manufacturer")} label="Make" required error={err("manufacturer")}>
-            <Select id={id("manufacturer")} name="manufacturer" value={manufacturer} disabled={!vehicleType}
-              aria-invalid={!!err("manufacturer")} aria-describedby={describedBy(id("manufacturer"), err("manufacturer"))}
-              onChange={(e) => { setManufacturer(e.target.value); setModel(""); clearError("manufacturer"); }}>
-              <option value="">{vehicleType ? "Select make" : "Choose vehicle type first"}</option>
-              {manufacturers.map((m) => <option key={m} value={m}>{m}</option>)}
-              {vehicleType && <option value={OTHER}>Other / My vehicle isn&apos;t listed</option>}
-            </Select>
+        <fieldset className="space-y-6" disabled={busy}>
+          <Legend n={1} title="About you" description="How we can reach you about your application." />
+          <Field id={id("fullName")} label="Full name" required error={err("fullName")}>
+            <Input id={id("fullName")} name="fullName" autoComplete="name" placeholder="As you'd like to be addressed" maxLength={120}
+              aria-invalid={!!err("fullName")} aria-describedby={describedBy(id("fullName"), err("fullName"))} onChange={() => clearError("fullName")} />
           </Field>
-          {manufacturer !== OTHER && (
-            <Field id={id("model")} label="Model" required error={err("model")}>
-              <Select id={id("model")} name="model" value={model} disabled={!manufacturer}
-                aria-invalid={!!err("model")} aria-describedby={describedBy(id("model"), err("model"))}
-                onChange={(e) => { setModel(e.target.value); clearError("model"); }}>
-                <option value="">{manufacturer ? "Select model" : "Choose make first"}</option>
-                {models.map((m) => <option key={m} value={m}>{m}</option>)}
-                {manufacturer && <option value={OTHER}>Other model / Not listed</option>}
+          <Field id={id("instagram")} label="Instagram username" required error={err("instagram")}>
+            <div className="relative">
+              <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-mute">@</span>
+              <Input id={id("instagram")} name="instagram" autoComplete="off" autoCapitalize="none" spellCheck={false} placeholder="yourusername" maxLength={80} className="pl-9"
+                aria-invalid={!!err("instagram")} aria-describedby={describedBy(id("instagram"), err("instagram"))} onChange={() => clearError("instagram")} />
+            </div>
+          </Field>
+          <div className="grid gap-6 sm:grid-cols-2">
+            <Field id={id("email")} label="Email" required error={err("email")}>
+              <Input id={id("email")} name="email" type="email" inputMode="email" autoComplete="email" placeholder="you@example.com" maxLength={254}
+                aria-invalid={!!err("email")} aria-describedby={describedBy(id("email"), err("email"))} onChange={() => clearError("email")} />
+            </Field>
+            <Field id={id("whatsapp")} label="WhatsApp number" required error={err("whatsapp")} hint="Include your country code.">
+              <Input id={id("whatsapp")} name="whatsapp" type="tel" inputMode="tel" autoComplete="tel" placeholder="+971 50 123 4567" maxLength={24}
+                aria-invalid={!!err("whatsapp")} aria-describedby={describedBy(id("whatsapp"), err("whatsapp"), true)} onChange={() => clearError("whatsapp")} />
+            </Field>
+          </div>
+        </fieldset>
+
+        <fieldset className="space-y-6" disabled={busy}>
+          <Legend n={2} title="Your vehicle" description="The car or motorcycle you'd bring to MIDNIGHT." />
+
+          <div role="radiogroup" aria-labelledby={id("vt-label")} aria-describedby={err("vehicleType") ? id("vt-error") : undefined}>
+            <p id={id("vt-label")} className="mb-2 text-sm font-medium text-ivory">Vehicle type <span aria-hidden="true" className="text-mute">*</span></p>
+            <div className="grid grid-cols-2 gap-3">
+              {(["car", "motorcycle"] as const).map((t) => (
+                <label key={t}
+                  className={`group relative flex h-20 cursor-pointer items-center gap-4 rounded-[var(--radius-ctl)] border bg-ink-2 px-4 transition-[border-color,background-color] duration-200 hover:border-line-strong has-[:checked]:border-ivory has-[:checked]:bg-ink-3 has-[:focus-visible]:outline has-[:focus-visible]:outline-[1.5px] has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ivory sm:px-5 ${err("vehicleType") ? "border-danger/70" : "border-line"}`}>
+                  <input type="radio" name="vehicleType" value={t} className="peer sr-only" checked={vehicleType === t}
+                    onChange={() => { setVehicleType(t); setManufacturer(""); setModel(""); clearError("vehicleType"); }} />
+                  <span className="flex size-10 items-center justify-center rounded-full border border-line text-mute transition-colors peer-checked:border-ivory/40 peer-checked:text-ivory">
+                    {t === "car" ? <CarIcon /> : <BikeIcon />}
+                  </span>
+                  <span className="text-body font-medium">{t === "car" ? "Car" : "Motorcycle"}</span>
+                  <span aria-hidden="true" className="absolute right-4 top-1/2 hidden size-4 -translate-y-1/2 rounded-full border border-line-strong peer-checked:border-[5px] peer-checked:border-ivory sm:block" />
+                </label>
+              ))}
+            </div>
+            {err("vehicleType") && <FieldError id={id("vt-error")}>{err("vehicleType")}</FieldError>}
+          </div>
+
+          <div className="grid gap-6 sm:grid-cols-2">
+            <Field id={id("manufacturer")} label="Make" required error={err("manufacturer")}>
+              <Select id={id("manufacturer")} name="manufacturer" value={manufacturer} disabled={!vehicleType}
+                aria-invalid={!!err("manufacturer")} aria-describedby={describedBy(id("manufacturer"), err("manufacturer"))}
+                onChange={(e) => { setManufacturer(e.target.value); setModel(""); clearError("manufacturer"); }}>
+                <option value="">{vehicleType ? "Select make" : "Choose vehicle type first"}</option>
+                {manufacturers.map((m) => <option key={m} value={m}>{m}</option>)}
+                {vehicleType && <option value={OTHER}>Other / My vehicle isn&apos;t listed</option>}
               </Select>
             </Field>
-          )}
-          {manufacturer === OTHER && (
-            <Field id={id("manufacturerOther")} label="Manufacturer" required error={err("manufacturerOther")}>
-              <Input id={id("manufacturerOther")} name="manufacturerOther" placeholder="e.g. Pagani" maxLength={60}
-                aria-invalid={!!err("manufacturerOther")} aria-describedby={describedBy(id("manufacturerOther"), err("manufacturerOther"))} onChange={() => clearError("manufacturerOther")} />
+            {manufacturer !== OTHER && (
+              <Field id={id("model")} label="Model" required error={err("model")}>
+                <Select id={id("model")} name="model" value={model} disabled={!manufacturer}
+                  aria-invalid={!!err("model")} aria-describedby={describedBy(id("model"), err("model"))}
+                  onChange={(e) => { setModel(e.target.value); clearError("model"); }}>
+                  <option value="">{manufacturer ? "Select model" : "Choose make first"}</option>
+                  {models.map((m) => <option key={m} value={m}>{m}</option>)}
+                  {manufacturer && <option value={OTHER}>Other model / Not listed</option>}
+                </Select>
+              </Field>
+            )}
+            {manufacturer === OTHER && (
+              <Field id={id("manufacturerOther")} label="Manufacturer" required error={err("manufacturerOther")}>
+                <Input id={id("manufacturerOther")} name="manufacturerOther" placeholder="e.g. Pagani" maxLength={60}
+                  aria-invalid={!!err("manufacturerOther")} aria-describedby={describedBy(id("manufacturerOther"), err("manufacturerOther"))} onChange={() => clearError("manufacturerOther")} />
+              </Field>
+            )}
+          </div>
+
+          {showModelOther && (
+            <Field id={id("modelOther")} label="Exact model" required error={err("modelOther")}
+              hint="Vehicles that aren't listed are reviewed individually.">
+              <Input id={id("modelOther")} name="modelOther" placeholder="e.g. Huayra Roadster" maxLength={80}
+                aria-invalid={!!err("modelOther")} aria-describedby={describedBy(id("modelOther"), err("modelOther"), true)} onChange={() => clearError("modelOther")} />
             </Field>
           )}
-        </div>
 
-        {showModelOther && (
-          <Field id={id("modelOther")} label="Exact model" required error={err("modelOther")}
-            hint="Vehicles that aren't listed are reviewed individually.">
-            <Input id={id("modelOther")} name="modelOther" placeholder="e.g. Huayra Roadster" maxLength={80}
-              aria-invalid={!!err("modelOther")} aria-describedby={describedBy(id("modelOther"), err("modelOther"), true)} onChange={() => clearError("modelOther")} />
+          <Field id={id("modelYear")} label="Year" required error={err("modelYear")} className="sm:max-w-[calc(50%-0.75rem)]">
+            <Select id={id("modelYear")} name="modelYear" defaultValue=""
+              aria-invalid={!!err("modelYear")} aria-describedby={describedBy(id("modelYear"), err("modelYear"))} onChange={() => clearError("modelYear")}>
+              <option value="">Select year</option>
+              {years.map((y) => <option key={y} value={y}>{y}</option>)}
+            </Select>
           </Field>
-        )}
 
-        <Field id={id("modelYear")} label="Year" required error={err("modelYear")}>
-          <Select id={id("modelYear")} name="modelYear" defaultValue=""
-            aria-invalid={!!err("modelYear")} aria-describedby={describedBy(id("modelYear"), err("modelYear"))} onChange={() => clearError("modelYear")}>
-            <option value="">Select year</option>
-            {years.map((y) => <option key={y} value={y}>{y}</option>)}
-          </Select>
-        </Field>
-
-        <div>
-          <p id={id("photo-label")} className="label-caps mb-2.5 text-ivory">Vehicle photo <span aria-hidden="true" className="text-mute">*</span></p>
-          <label
-            htmlFor={id("photo")}
-            className={`relative flex min-h-44 cursor-pointer flex-col items-center justify-center gap-3 border border-dashed px-6 py-8 text-center transition-colors hover:border-line-strong has-[:focus-visible]:border-ivory ${
-              err("photo") ? "border-danger/70" : "border-line"
-            }`}
-            onDragOver={(e) => e.preventDefault()}
-            onDrop={(e) => { e.preventDefault(); onPhotoChange(e.dataTransfer.files?.[0] ?? null); }}
-          >
-            <input ref={fileInput} id={id("photo")} name="photo" type="file" className="sr-only"
+          <div>
+            <p id={id("photo-label")} className="mb-2 text-sm font-medium text-ivory">Vehicle photo <span aria-hidden="true" className="text-mute">*</span></p>
+            <input ref={fileInput} id={id("photo")} name="photo" type="file" className="sr-only peer"
               accept="image/jpeg,image/png,image/heic,image/heif,.heic,.heif"
               aria-labelledby={id("photo-label")} aria-describedby={err("photo") ? id("photo-error") : id("photo-hint")} aria-invalid={!!err("photo")}
               onChange={(e) => onPhotoChange(e.target.files?.[0] ?? null)} />
             {photo && previewUrl ? (
-              <div className="flex w-full flex-col items-center gap-4 sm:flex-row sm:text-left">
-                {!previewFailed ? (
-                  // eslint-disable-next-line @next/next/no-img-element -- local object URL preview
-                  <img src={previewUrl} alt="Preview of your vehicle photo" onError={() => setPreviewFailed(true)} className="h-32 w-full max-w-56 object-cover" />
-                ) : (
-                  <span className="flex h-32 w-full max-w-56 items-center justify-center bg-ink-3 px-4 text-xs text-mute">Preview unavailable for this format in your browser</span>
-                )}
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm text-ivory">{photo.name}</span>
-                  <span className="mt-1 block text-xs text-mute">{(photo.size / 1024 / 1024).toFixed(1)} MB · tap to replace</span>
-                </span>
-              </div>
+              <figure className="overflow-hidden rounded-[var(--radius-ctl)] border border-line bg-ink-2">
+                <div className="relative aspect-[16/10] bg-ink-3">
+                  {!previewFailed ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- local object URL preview
+                    <img src={previewUrl} alt="Preview of your vehicle photo" onError={() => setPreviewFailed(true)} className="absolute inset-0 size-full object-cover" />
+                  ) : (
+                    <span className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-6 text-center text-sm text-mute">
+                      <ImageIcon className="size-6" />
+                      Preview unavailable for this format in your browser. Your photo will still be submitted.
+                    </span>
+                  )}
+                </div>
+                <figcaption className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm text-ivory">{photo.name}</span>
+                    <span className="mt-0.5 block text-xs text-mute">{(photo.size / 1024 / 1024).toFixed(1)} MB</span>
+                  </span>
+                  <span className="flex gap-2">
+                    <Button type="button" variant="secondary" size="sm" onClick={() => fileInput.current?.click()}>Replace</Button>
+                    <Button type="button" variant="quiet" size="sm" onClick={removePhoto}>Remove</Button>
+                  </span>
+                </figcaption>
+              </figure>
             ) : (
-              <>
-                <UploadIcon />
-                <span className="label-caps text-ivory">Upload vehicle photo</span>
-                <span id={id("photo-hint")} className="text-[0.8125rem] text-mute">JPG, PNG or HEIC · Max 10 MB</span>
-              </>
+              <label
+                htmlFor={id("photo")}
+                className={`flex aspect-[16/10] max-h-80 w-full cursor-pointer flex-col items-center justify-center gap-4 rounded-[var(--radius-ctl)] border border-dashed px-6 text-center transition-[border-color,background-color] duration-200 hover:border-mute hover:bg-ink-2 peer-focus-visible:border-ivory peer-focus-visible:bg-ink-2 sm:aspect-[16/8] ${
+                  dragging ? "border-ivory bg-ink-2" : err("photo") ? "border-danger/70" : "border-line-strong"
+                }`}
+                onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
+                onDragLeave={() => setDragging(false)}
+                onDrop={(e) => { e.preventDefault(); setDragging(false); onPhotoChange(e.dataTransfer.files?.[0] ?? null); }}
+              >
+                <span className="flex size-12 items-center justify-center rounded-full border border-line-strong text-ivory">
+                  <ImageIcon className="size-5" />
+                </span>
+                <span>
+                  <span className="block text-body font-medium text-ivory">Add a photo of your vehicle</span>
+                  <span className="mt-1 block text-sm text-mute"><span className="hidden sm:inline">Drag it here or </span><span className="underline underline-offset-4">choose a file</span></span>
+                </span>
+                <span id={id("photo-hint")} className="text-xs text-faint">JPG, PNG or HEIC, up to 10 MB. A clear side or three-quarter view works best.</span>
+              </label>
             )}
-          </label>
-          {err("photo") && <p id={id("photo-error")} role="alert" className="mt-2 text-[0.8125rem] text-danger">{err("photo")}</p>}
+            {err("photo") && <FieldError id={id("photo-error")}>{err("photo")}</FieldError>}
+          </div>
+
+          <Field id={id("modifications")} label="Vehicle modifications" optional>
+            <Textarea id={id("modifications")} name="modifications" rows={3} maxLength={1000} placeholder="Exhaust, wheels, tune…" />
+          </Field>
+          <Field id={id("referralSource")} label="How did you hear about MIDNIGHT?" optional>
+            <Select id={id("referralSource")} name="referralSource" defaultValue="">
+              <option value="">Select an option</option>
+              {HEARD_FROM.map((h) => <option key={h} value={h}>{h}</option>)}
+            </Select>
+          </Field>
+        </fieldset>
+
+        <fieldset className="space-y-5" disabled={busy}>
+          <Legend n={3} title="Agreements" description="Please read these before you submit." />
+          <Consent name="acceptRules" id={id("acceptRules")} error={err("acceptRules")} onChange={() => clearError("acceptRules")}>
+            I have read and agree to the MIDNIGHT{" "}
+            <Link href="/rules" target="_blank" className="text-ivory underline underline-offset-4 hover:decoration-ivory">Club Rules &amp; Code of Conduct</Link>.
+            <span aria-hidden="true" className="text-mute"> *</span>
+          </Consent>
+          <Consent name="acceptPrivacy" id={id("acceptPrivacy")} error={err("acceptPrivacy")} onChange={() => clearError("acceptPrivacy")}>
+            I have read the{" "}
+            <Link href="/privacy" target="_blank" className="text-ivory underline underline-offset-4 hover:decoration-ivory">Privacy Policy</Link>{" "}
+            and agree to MIDNIGHT processing my details to review my application.
+            <span aria-hidden="true" className="text-mute"> *</span>
+          </Consent>
+          <Consent name="marketingOptIn" id={id("marketingOptIn")}>
+            Optional: I&apos;d like to receive occasional MIDNIGHT news and event announcements by email.
+          </Consent>
+        </fieldset>
+
+        <div className="space-y-4 border-t border-line pt-10">
+          {formError && (
+            <p role="alert" className="flex items-start gap-3 rounded-[var(--radius-ctl)] border border-danger/40 bg-danger/[0.05] px-4 py-3 text-sm text-danger">{formError}</p>
+          )}
+          <Button type="submit" size="lg" brand className="h-16 w-full" disabled={busy}>
+            {busy && <span className="spinner" aria-hidden="true" />}
+            {status === "uploading" ? "Uploading photo…" : status === "submitting" ? "Submitting…" : "Submit application"}
+            {!busy && <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" />}
+          </Button>
+          <p className="text-center text-small text-mute">Membership is free. Every application is reviewed individually.</p>
         </div>
+      </form>
+    </>
+  );
+}
 
-        <Field id={id("modifications")} label="Vehicle modifications" optional>
-          <Textarea id={id("modifications")} name="modifications" rows={3} maxLength={1000} placeholder="Exhaust, wheels, tune…" />
-        </Field>
-        <Field id={id("referralSource")} label="How did you hear about MIDNIGHT?" optional>
-          <Select id={id("referralSource")} name="referralSource" defaultValue="">
-            <option value="">Select an option</option>
-            {HEARD_FROM.map((h) => <option key={h} value={h}>{h}</option>)}
-          </Select>
-        </Field>
-      </fieldset>
-
-      <fieldset className="space-y-5" disabled={busy}>
-        <legend className="eyebrow mb-6 block w-full border-b border-line pb-4">Agreements</legend>
-        <Consent name="acceptRules" id={id("acceptRules")} error={err("acceptRules")} onChange={() => clearError("acceptRules")}>
-          I have read and agree to the MIDNIGHT{" "}
-          <Link href="/rules" target="_blank" className="underline underline-offset-4 hover:text-ivory">Club Rules &amp; Code of Conduct</Link>.
-          <span aria-hidden="true" className="text-mute"> *</span>
-        </Consent>
-        <Consent name="acceptPrivacy" id={id("acceptPrivacy")} error={err("acceptPrivacy")} onChange={() => clearError("acceptPrivacy")}>
-          I have read the{" "}
-          <Link href="/privacy" target="_blank" className="underline underline-offset-4 hover:text-ivory">Privacy Policy</Link>{" "}
-          and agree to MIDNIGHT processing my details to review my application.
-          <span aria-hidden="true" className="text-mute"> *</span>
-        </Consent>
-        <Consent name="marketingOptIn" id={id("marketingOptIn")}>
-          Optional: I&apos;d like to receive occasional MIDNIGHT news and event announcements by email.
-        </Consent>
-      </fieldset>
-
-      <div className="space-y-4">
-        {formError && (
-          <p role="alert" className="border border-danger/40 px-4 py-3 text-sm text-danger">{formError}</p>
-        )}
-        <Button type="submit" size="lg" className="w-full" disabled={busy}>
-          {status === "uploading" ? "Uploading photo…" : status === "submitting" ? "Submitting…" : "Submit application"}
-        </Button>
-        <p className="text-center text-xs text-faint">Membership is free. Every application is reviewed individually.</p>
-      </div>
-    </form>
+function Legend({ n, title, description }: { n: number; title: string; description: string }) {
+  return (
+    <legend className="mb-8 flex w-full items-start gap-4 border-b border-line pb-5">
+      <span aria-hidden="true" className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full border border-line-strong text-xs tabular-nums text-ivory">{n}</span>
+      <span>
+        <span className="title block text-[1.25rem]">{title}</span>
+        <span className="mt-1 block text-sm text-mute">{description}</span>
+      </span>
+    </legend>
   );
 }
 
@@ -402,10 +467,10 @@ function Consent({ id, name, error, onChange, children }: { id: string; name: st
       <div className="flex items-start gap-4">
         <input id={id} name={name} type="checkbox" onChange={onChange}
           aria-invalid={!!error} aria-describedby={error ? `${id}-error` : undefined}
-          className="mt-0.5 size-5 shrink-0 cursor-pointer appearance-none border border-line-strong bg-ink-2 checked:border-ivory checked:bg-ivory checked:bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2016%2016%22%3E%3Cpath%20d=%22m3.5%208.5%203%203%206-7%22%20fill=%22none%22%20stroke=%22%2308090B%22%20stroke-width=%221.6%22/%3E%3C/svg%3E')] aria-[invalid=true]:border-danger/70" />
-        <label htmlFor={id} className="cursor-pointer text-[0.9375rem] leading-relaxed text-ivory/85">{children}</label>
+          className="mt-0.5 size-5 shrink-0 cursor-pointer appearance-none rounded-[3px] border border-line-strong bg-ink-2 transition-colors hover:border-mute checked:border-ivory checked:bg-ivory checked:bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2016%2016%22%3E%3Cpath%20d=%22m3.5%208.5%203%203%206-7%22%20fill=%22none%22%20stroke=%22%2308090B%22%20stroke-width=%221.6%22/%3E%3C/svg%3E')] aria-[invalid=true]:border-danger/70" />
+        <label htmlFor={id} className="cursor-pointer text-body leading-relaxed text-ivory/80">{children}</label>
       </div>
-      {error && <p id={`${id}-error`} role="alert" className="mt-2 pl-9 text-[0.8125rem] text-danger">{error}</p>}
+      {error && <FieldError id={`${id}-error`} className="pl-9">{error}</FieldError>}
     </div>
   );
 }

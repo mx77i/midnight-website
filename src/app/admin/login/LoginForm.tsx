@@ -2,7 +2,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/browser";
-import { Field, Input } from "@/components/ui/Field";
+import { Field, FieldError, Input } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
 
 export function LoginForm() {
@@ -73,27 +73,27 @@ export function LoginForm() {
 
   if (step === "mfa") {
     return (
-      <form onSubmit={onCode} className="mt-8 space-y-6" noValidate>
+      <form onSubmit={onCode} className="mt-7 space-y-5" noValidate>
         <p className="text-center text-sm text-mute">Enter the 6-digit code from your authenticator app.</p>
         <Field id="code" label="Authentication code" required>
           <Input id="code" name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 ]*" maxLength={7} autoFocus required className="text-center tracking-[0.4em]" />
         </Field>
-        {error && <p role="alert" className="text-sm text-danger">{error}</p>}
-        <Button type="submit" className="w-full" disabled={busy || !factorId}>{busy ? "Verifying…" : "Verify"}</Button>
+        {error && <FieldError>{error}</FieldError>}
+        <Button type="submit" className="w-full" disabled={busy || !factorId}>{busy && <span className="spinner" aria-hidden="true" />}{busy ? "Verifying…" : "Verify"}</Button>
       </form>
     );
   }
 
   return (
-    <form onSubmit={onPassword} className="mt-8 space-y-6" noValidate>
+    <form onSubmit={onPassword} className="mt-7 space-y-5" noValidate>
       <Field id="email" label="Email" required>
         <Input id="email" name="email" type="email" autoComplete="username" required />
       </Field>
       <Field id="password" label="Password" required>
         <Input id="password" name="password" type="password" autoComplete="current-password" required />
       </Field>
-      {error && <p role="alert" className="text-sm text-danger">{error}</p>}
-      <Button type="submit" className="w-full" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</Button>
+      {error && <FieldError>{error}</FieldError>}
+      <Button type="submit" className="w-full" disabled={busy}>{busy && <span className="spinner" aria-hidden="true" />}{busy ? "Signing in…" : "Sign in"}</Button>
     </form>
   );
 }

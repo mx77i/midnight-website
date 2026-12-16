@@ -30,7 +30,7 @@ export function ActionForm({
     <form ref={ref} action={formAction} className={className}>
       {children}
       {submitLabel && (
-        <div className="mt-8 flex flex-wrap items-center gap-4">
+        <div className="mt-6 flex flex-wrap items-center gap-4">
           <SubmitButton label={submitLabel} pendingLabel={pendingLabel} />
           <ActionMessage state={state} />
         </div>
@@ -44,6 +44,7 @@ export function SubmitButton({ label, pendingLabel = "Saving…", variant = "pri
   const { pending } = useFormStatus();
   return (
     <Button type="submit" variant={variant} disabled={pending} className={className}>
+      {pending && <span className="spinner" aria-hidden="true" />}
       {pending ? pendingLabel : label}
     </Button>
   );
@@ -52,7 +53,8 @@ export function SubmitButton({ label, pendingLabel = "Saving…", variant = "pri
 export function ActionMessage({ state, className = "" }: { state: ActionResult | null; className?: string }) {
   if (!state) return null;
   return (
-    <p role={state.ok ? "status" : "alert"} className={`text-sm ${state.ok ? "text-mute" : "text-danger"} ${className}`}>
+    <p role={state.ok ? "status" : "alert"} className={`inline-flex items-center gap-2 text-sm ${state.ok ? "text-ivory-dim" : "text-danger"} ${className}`}>
+      {state.ok && <svg viewBox="0 0 16 16" width={14} height={14} fill="none" stroke="currentColor" strokeWidth={1.5} aria-hidden="true"><path d="m3 8.5 3 3 7-7" /></svg>}
       {state.ok ? state.message : state.error}
     </p>
   );
