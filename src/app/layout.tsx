@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "MIDNIGHT Automotive Club",
     description: "Driven by the same passion. A curated automotive community based in Dubai.",
-    images: [{ url: "/images/og.jpg", width: 1200, height: 630, alt: "MIDNIGHT Automotive Club" }],
+    images: [{ url: "/images/og-v2.jpg", width: 1200, height: 630, alt: "MIDNIGHT Automotive Club" }],
     type: "website",
     locale: "en_AE",
   },
