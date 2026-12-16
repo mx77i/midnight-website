@@ -39,6 +39,7 @@
 
   --radius-ctl: 0.25rem;   /* buttons, inputs, chips */
   --radius-panel: 0.5rem;  /* admin panels, dialogs */
+  --breakpoint-3xl: 105rem; /* 1680px: wide desktop, two-column application form */
 
   --ease-out-soft: cubic-bezier(0.22, 0.61, 0.36, 1);
   --ease-out-quick: cubic-bezier(0.2, 0.8, 0.2, 1);

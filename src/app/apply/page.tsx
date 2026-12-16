@@ -23,7 +23,7 @@ export default async function ApplyPage() {
   return (
     <>
       <Header />
-      <main id="main" className="lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <main id="main" className="lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] 3xl:grid-cols-[minmax(0,3fr)_minmax(0,5fr)]">
         {/* Photographic introduction: compact band on mobile, sticky panel on desktop. */}
         <aside aria-label="About membership" className="relative isolate overflow-hidden lg:sticky lg:top-0 lg:h-dvh">
           <Image src={bmw} alt="" priority placeholder="blur" fill sizes="(min-width: 1024px) 42vw, 100vw" className="hero-image -z-10 object-cover object-[50%_58%] lg:object-[50%_52%]" />
@@ -43,8 +43,8 @@ export default async function ApplyPage() {
           </div>
         </aside>
 
-        <div className="apply-surface px-5 pb-24 pt-12 sm:px-8 lg:px-16 lg:pb-32 lg:pt-36 xl:px-24">
-          <div className="mx-auto max-w-[38rem] lg:mx-0">
+        <div className="apply-surface px-5 pb-24 pt-12 sm:px-8 lg:px-16 lg:pb-32 lg:pt-36 xl:px-24 3xl:px-16">
+          <div className="mx-auto max-w-[38rem] lg:mx-0 3xl:max-w-[84rem]">
             {settings.applications_open ? (
               <ApplicationForm
                 intro={

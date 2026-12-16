@@ -269,7 +269,7 @@ export function ApplicationForm({ intro }: { intro?: ReactNode }) {
   return (
     <>
       {intro}
-      <form ref={formRef} onSubmit={onSubmit} noValidate className="apply-form space-y-5 sm:space-y-7" aria-busy={busy}
+      <form ref={formRef} onSubmit={onSubmit} noValidate className="apply-form space-y-5 sm:space-y-7 3xl:grid 3xl:grid-cols-2 3xl:grid-rows-[auto_auto_auto_auto_1fr] 3xl:items-start 3xl:gap-x-8 3xl:gap-y-7 3xl:space-y-0" aria-busy={busy}
         onChange={(e) => {
           const fd = new FormData(e.currentTarget);
           const next: Record<string, string> = {};
@@ -282,7 +282,7 @@ export function ApplicationForm({ intro }: { intro?: ReactNode }) {
           <label>Website<input type="text" name="website" tabIndex={-1} autoComplete="off" defaultValue="" /></label>
         </div>
 
-        <div className={CARD}><fieldset className="space-y-6" disabled={busy}>
+        <div className={`${CARD} 3xl:col-start-1 3xl:row-start-2`}><fieldset className="space-y-6" disabled={busy}>
           <Legend n={1} title="About you" description="How we can reach you about your application." />
           <Field id={id("fullName")} label="Full name" required error={err("fullName")}>
             <Input id={id("fullName")} name="fullName" autoComplete="name" placeholder="As you'd like to be addressed" maxLength={120}
@@ -307,7 +307,7 @@ export function ApplicationForm({ intro }: { intro?: ReactNode }) {
           </div>
         </fieldset></div>
 
-        <div className={CARD}><fieldset className="space-y-6" disabled={busy}>
+        <div className={`${CARD} 3xl:col-start-2 3xl:row-span-4 3xl:row-start-2`}><fieldset className="space-y-6" disabled={busy}>
           <Legend n={2} title="Your vehicle" description="The car or motorcycle you'd bring to MIDNIGHT." />
 
           <div role="radiogroup" aria-labelledby={id("vt-label")} aria-describedby={err("vehicleType") ? id("vt-error") : undefined}>
@@ -438,7 +438,7 @@ export function ApplicationForm({ intro }: { intro?: ReactNode }) {
           </Field>
         </fieldset></div>
 
-        <div className={CARD}><fieldset className="space-y-5" disabled={busy}>
+        <div className={`${CARD} 3xl:col-start-1 3xl:row-start-3`}><fieldset className="space-y-5" disabled={busy}>
           <Legend n={3} title="Agreements" description="Please read these before you submit." />
           <Consent name="acceptRules" id={id("acceptRules")} error={err("acceptRules")} onChange={() => clearError("acceptRules")}>
             I have read and agree to the MIDNIGHT{" "}
@@ -456,7 +456,7 @@ export function ApplicationForm({ intro }: { intro?: ReactNode }) {
           </Consent>
         </fieldset></div>
 
-        <div className="space-y-4 pt-4">
+        <div className="space-y-4 pt-4 3xl:col-start-1 3xl:row-start-4 3xl:pt-0">
           {formError && (
             <p role="alert" className="flex items-start gap-3 rounded-[var(--radius-ctl)] border border-danger/40 bg-danger/[0.05] px-4 py-3 text-sm text-danger">{formError}</p>
           )}
@@ -476,7 +476,7 @@ const CARD = "apply-card p-5 sm:p-8";
 
 function Steps({ steps, doneCount }: { steps: { title: string; done: boolean }[]; doneCount: number }) {
   return (
-    <div className="mb-2">
+    <div className="mb-2 3xl:col-span-2 3xl:mb-0">
       <p className="sr-only" aria-live="polite">{doneCount} of {steps.length} sections complete</p>
       <ol aria-hidden="true" className="grid grid-cols-3 gap-3">
         {steps.map((st, i) => (
