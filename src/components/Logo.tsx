@@ -27,8 +27,8 @@ export function Logo({
   }
   return (
     <span className={`inline-flex items-center gap-3 ${className}`}>
-      <Image src="/brand/logo-monogram.png" alt="" width={639} height={582} className="h-8 w-auto sm:h-9" priority={priority} />
-      <Image src="/brand/logo-wordmark.png" alt="MIDNIGHT Automotive Club" width={1078} height={152} className="h-[15px] w-auto sm:h-[18px]" priority={priority} />
+      <Image src="/brand/logo-monogram.png" alt="" width={639} height={582} className="h-10 w-auto sm:h-12" priority={priority} />
+      <Image src="/brand/logo-wordmark.png" alt="MIDNIGHT Automotive Club" width={1078} height={152} className="h-[21px] w-auto sm:h-[27px]" priority={priority} />
     </span>
   );
 }

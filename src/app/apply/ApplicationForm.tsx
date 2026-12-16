@@ -269,7 +269,7 @@ export function ApplicationForm({ intro }: { intro?: ReactNode }) {
   return (
     <>
       {intro}
-      <form ref={formRef} onSubmit={onSubmit} noValidate className="space-y-6 sm:space-y-8" aria-busy={busy}
+      <form ref={formRef} onSubmit={onSubmit} noValidate className="apply-form space-y-5 sm:space-y-7" aria-busy={busy}
         onChange={(e) => {
           const fd = new FormData(e.currentTarget);
           const next: Record<string, string> = {};
@@ -315,7 +315,7 @@ export function ApplicationForm({ intro }: { intro?: ReactNode }) {
             <div className="grid grid-cols-2 gap-3">
               {(["car", "motorcycle"] as const).map((t) => (
                 <label key={t}
-                  className={`group relative flex h-20 cursor-pointer items-center gap-4 rounded-[var(--radius-ctl)] border bg-ink-2 px-4 transition-[border-color,background-color] duration-200 hover:border-line-strong has-[:checked]:border-ivory has-[:checked]:bg-ink-3 has-[:focus-visible]:outline has-[:focus-visible]:outline-[1.5px] has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ivory sm:px-5 ${err("vehicleType") ? "border-danger/70" : "border-line"}`}>
+                  className={`apply-tile group relative flex h-20 cursor-pointer items-center gap-4 rounded-[var(--radius-ctl)] border bg-ink-2 px-4 transition-[border-color,background-color] duration-200 hover:border-line-strong has-[:checked]:border-ivory has-[:checked]:bg-ink-3 has-[:focus-visible]:outline has-[:focus-visible]:outline-[1.5px] has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ivory sm:px-5 ${err("vehicleType") ? "border-danger/70" : "border-line"}`}>
                   <input type="radio" name="vehicleType" value={t} className="peer sr-only" checked={vehicleType === t}
                     onChange={() => { setVehicleType(t); setManufacturer(""); setModel(""); clearError("vehicleType"); }} />
                   <span className="flex size-10 items-center justify-center rounded-full border border-line text-mute transition-colors peer-checked:border-ivory/40 peer-checked:text-ivory">
@@ -407,7 +407,7 @@ export function ApplicationForm({ intro }: { intro?: ReactNode }) {
             ) : (
               <label
                 htmlFor={id("photo")}
-                className={`flex aspect-[16/10] max-h-80 w-full cursor-pointer flex-col items-center justify-center gap-4 rounded-[var(--radius-ctl)] border border-dashed px-6 text-center transition-[border-color,background-color] duration-200 hover:border-mute hover:bg-ink-2 peer-focus-visible:border-ivory peer-focus-visible:bg-ink-2 sm:aspect-[16/8] ${
+                className={`apply-tile apply-drop flex aspect-[16/10] max-h-80 w-full cursor-pointer flex-col items-center justify-center gap-4 rounded-[var(--radius-ctl)] border border-dashed px-6 text-center transition-[border-color,background-color] duration-200 hover:border-mute hover:bg-ink-2 peer-focus-visible:border-ivory peer-focus-visible:bg-ink-2 sm:aspect-[16/8] ${
                   dragging ? "border-ivory bg-ink-2" : err("photo") ? "border-danger/70" : "border-line-strong"
                 }`}
                 onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
@@ -472,7 +472,7 @@ export function ApplicationForm({ intro }: { intro?: ReactNode }) {
   );
 }
 
-const CARD = "rounded-[var(--radius-panel)] border border-line bg-ink-2/45 p-5 shadow-[0_1px_0_rgb(244_240_233_/_0.03)_inset] sm:p-8";
+const CARD = "apply-card p-5 sm:p-8";
 
 function Steps({ steps, doneCount }: { steps: { title: string; done: boolean }[]; doneCount: number }) {
   return (

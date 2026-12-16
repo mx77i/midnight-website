@@ -2,10 +2,9 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
-import { Logo } from "@/components/Logo";
 import { ApplicationForm } from "./ApplicationForm";
 import { getPublicSettings } from "@/lib/public-data";
-import garage from "../../../public/images/photo/apply-porsche.jpg";
+import bmw from "../../../public/images/photo/apply-bmw.jpg";
 
 export const metadata: Metadata = {
   title: "Membership application",
@@ -27,12 +26,12 @@ export default async function ApplyPage() {
       <main id="main" className="lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         {/* Photographic introduction: compact band on mobile, sticky panel on desktop. */}
         <aside aria-label="About membership" className="relative isolate overflow-hidden lg:sticky lg:top-0 lg:h-dvh">
-          <Image src={garage} alt="" priority placeholder="blur" fill sizes="(min-width: 1024px) 42vw, 100vw" className="hero-image -z-10 object-cover object-[50%_55%] lg:object-[50%_50%]" />
-          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/55 to-ink/30" />
-          <div className="flex min-h-[17rem] flex-col justify-end px-5 pb-6 pt-24 sm:min-h-[22rem] sm:px-8 lg:h-full lg:px-12 lg:pb-12">
-            <Logo variant="monogram" className="w-11" />
-            <p className="display mt-6 hidden max-w-md text-[clamp(1.9rem,3.4vw,3.25rem)] lg:block">Membership by application.</p>
-            <p className="mt-4 text-sm text-ivory/80 lg:hidden">Free to join. Every application is read individually.</p>
+          <Image src={bmw} alt="" priority placeholder="blur" fill sizes="(min-width: 1024px) 42vw, 100vw" className="hero-image -z-10 object-cover object-[50%_58%] lg:object-[50%_52%]" />
+          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/25 to-ink/40 lg:via-ink/10" />
+          <div aria-hidden="true" className="apply-scan absolute inset-x-0 bottom-0 -z-10 h-px lg:inset-y-0 lg:left-auto lg:right-0 lg:h-auto lg:w-px" />
+          <div className="flex min-h-[27rem] flex-col justify-end px-5 pb-8 pt-28 sm:min-h-[34rem] sm:px-8 lg:h-full lg:px-12 lg:pb-12">
+            <p className="display hidden max-w-md text-[clamp(1.75rem,3.4vw,3.25rem)] lg:block">Membership by application.</p>
+            <p className="text-sm text-ivory/80 lg:hidden">Free to join. Every application is read individually.</p>
             <dl className="mt-10 hidden max-w-md gap-4 border-t border-ivory/15 pt-6 text-sm lg:grid">
               {FACTS.map((f) => (
                 <div key={f.k} className="grid grid-cols-[7rem_1fr] gap-4">
@@ -44,7 +43,7 @@ export default async function ApplyPage() {
           </div>
         </aside>
 
-        <div className="px-5 pb-24 pt-10 sm:px-8 lg:px-16 lg:pb-32 lg:pt-36 xl:px-24">
+        <div className="apply-surface px-5 pb-24 pt-12 sm:px-8 lg:px-16 lg:pb-32 lg:pt-36 xl:px-24">
           <div className="mx-auto max-w-[38rem] lg:mx-0">
             {settings.applications_open ? (
               <ApplicationForm
