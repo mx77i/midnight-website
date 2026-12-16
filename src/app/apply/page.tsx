@@ -26,8 +26,9 @@ export default async function ApplyPage() {
       <main id="main" className="lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] 3xl:grid-cols-[minmax(0,3fr)_minmax(0,5fr)]">
         {/* Photographic introduction: compact band on mobile, sticky panel on desktop. */}
         <aside aria-label="About membership" className="relative isolate overflow-hidden lg:sticky lg:top-0 lg:h-dvh">
-          <Image src={bmw} alt="" priority placeholder="blur" fill sizes="(min-width: 1024px) 42vw, 100vw" className="hero-image -z-10 object-cover object-[50%_58%] lg:object-[50%_52%]" />
-          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/25 to-ink/40 lg:via-ink/10" />
+          <Image src={bmw} alt="" priority placeholder="blur" fill sizes="(min-width: 1024px) 42vw, 100vw" className="hero-image -z-10 object-cover object-[50%_62%] lg:object-contain lg:object-top" />
+          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/10 to-ink/30 lg:via-transparent lg:to-ink/20" />
+          <div aria-hidden="true" className="absolute inset-x-0 top-0 -z-10 h-36 bg-gradient-to-b from-ink via-ink/70 to-transparent" />
           <div aria-hidden="true" className="apply-scan absolute inset-x-0 bottom-0 -z-10 h-px lg:inset-y-0 lg:left-auto lg:right-0 lg:h-auto lg:w-px" />
           <div className="flex min-h-[27rem] flex-col justify-end px-5 pb-8 pt-28 sm:min-h-[34rem] sm:px-8 lg:h-full lg:px-12 lg:pb-12">
             <p className="display hidden max-w-md text-[clamp(1.75rem,3.4vw,3.25rem)] lg:block">Membership by application.</p>
@@ -51,8 +52,8 @@ export default async function ApplyPage() {
                   <header className="mb-14">
                     <h1 className="display text-[clamp(2rem,4.6vw,3.25rem)]">Membership application</h1>
                     <p className="mt-6 max-w-lg text-[1.0625rem] leading-relaxed text-ivory/80">
-                      Tell us about yourself and what you drive. It takes about three minutes. Membership is free and every
-                      application is reviewed individually.
+                      Tell us about yourself and what you drive. Everything is on this one page and takes about three minutes.
+                      Membership is free and every application is reviewed individually.
                     </p>
                   </header>
                 }

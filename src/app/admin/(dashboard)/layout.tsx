@@ -12,7 +12,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     <div className="min-h-dvh bg-ink lg:flex">
       <AdminNav pendingCount={count ?? 0} email={user.email ?? undefined} />
       <main id="main" className="min-w-0 flex-1 px-4 pb-24 pt-7 sm:px-6 lg:px-10 lg:pt-10 xl:px-14">
-        <div className="mx-auto max-w-[76rem]">{children}</div>
+        <div className="mx-auto max-w-[100rem]">{children}</div>
       </main>
     </div>
   );

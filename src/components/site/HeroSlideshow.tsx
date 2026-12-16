@@ -66,6 +66,7 @@ export function HeroSlideshow({ slides }: { slides: HeroSlide[] }) {
         ))}
         {/* Quiet the sky under the headline and the road under the copy. */}
         <div className="absolute inset-x-0 top-0 h-[55%] bg-gradient-to-b from-ink/85 via-ink/40 to-transparent" />
+        <div className="absolute inset-y-0 left-0 w-full bg-gradient-to-r from-ink/80 via-ink/35 to-transparent md:w-[65%]" />
         <div className="absolute inset-x-0 bottom-0 h-[50%] bg-gradient-to-t from-ink via-ink/65 to-transparent" />
       </div>
 
@@ -73,7 +74,7 @@ export function HeroSlideshow({ slides }: { slides: HeroSlide[] }) {
         {slides[index]?.alt}
       </p>
 
-      <div className="hero-copy flex items-center gap-4 sm:gap-6">
+      <div className="hero-copy flex w-full items-center gap-4 sm:gap-6 lg:max-w-sm">
         <button
           type="button"
           onClick={() => setUserPaused(!paused)}
@@ -86,7 +87,7 @@ export function HeroSlideshow({ slides }: { slides: HeroSlide[] }) {
             <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M3 1.5h2v9H3zM7 1.5h2v9H7z" fill="currentColor" /></svg>
           )}
         </button>
-        <ol className="grid flex-1 grid-cols-4 gap-2 sm:max-w-xs sm:gap-3">
+        <ol className="grid flex-1 grid-cols-4 gap-2 sm:max-w-xs sm:gap-3 lg:max-w-none">
           {slides.map((s, i) => (
             <li key={s.label}>
               <button

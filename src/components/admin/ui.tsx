@@ -79,9 +79,9 @@ export function DefinitionRows({ rows }: { rows: [string, ReactNode][] }) {
   return (
     <dl className="divide-y divide-line">
       {rows.map(([k, v]) => (
-        <div key={k} className="grid gap-1 px-5 py-3.5 text-sm sm:grid-cols-[9rem_1fr] sm:gap-4 sm:px-6">
+        <div key={k} className="grid gap-1 px-5 py-3.5 text-[0.9375rem] sm:grid-cols-[8rem_1fr] sm:gap-4 sm:px-6">
           <dt className="text-mute">{k}</dt>
-          <dd className="min-w-0 text-ivory">{v}</dd>
+          <dd className="min-w-0 break-words text-ivory">{v}</dd>
         </div>
       ))}
     </dl>
