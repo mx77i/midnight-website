@@ -10,7 +10,7 @@ import { DecisionButtons } from "@/components/admin/DecisionButtons";
 import { ActionForm } from "@/components/admin/ActionForm";
 import { ConfirmAction } from "@/components/admin/ConfirmAction";
 import { Textarea } from "@/components/ui/Field";
-import { ArrowUpRight, BikeIcon, CarIcon, LockIcon } from "@/components/ui/Icons";
+import { ArrowUpRight, CarIcon, LockIcon } from "@/components/ui/Icons";
 import { PageHeader } from "@/components/admin/PageHeader";
 import { BackLink, DefinitionRows, Panel, PanelHeader } from "@/components/admin/ui";
 import { deleteApplication, saveApplicationNotes } from "@/app/admin/actions";
@@ -39,10 +39,11 @@ export default async function ApplicationDetail({ params }: PageProps<"/admin/ap
     ["Heard about us", a.referral_source || <span className="text-faint">Not given</span>],
   ];
   const vehicle: [string, React.ReactNode][] = [
-    ["Type", a.vehicle_type === "car" ? "Car" : "Motorcycle"],
-    ["Make", a.manufacturer],
-    ["Model", <>{a.model}{a.model_not_listed && <span className="ml-2 inline-flex rounded-full border border-line-strong px-2 py-0.5 text-xs text-ivory-dim">Not in catalogue, review manually</span>}</>],
+    ...(a.vehicle_type === "motorcycle" ? [["Type", "Motorcycle"] as [string, React.ReactNode]] : []),
+    ["Manufacturer", <>{a.manufacturer}{a.other_vehicle && <ReviewFlag>Other / classic vehicle, typed by the applicant</ReviewFlag>}</>],
+    ["Model", <>{a.model}{a.model_not_listed && !a.other_vehicle && <ReviewFlag>Not in the catalogue, review manually</ReviewFlag>}</>],
     ["Year", a.model_year],
+    ...(a.other_vehicle ? [["About the car", a.vehicle_notes ? <span className="whitespace-pre-line">{a.vehicle_notes}</span> : <span className="text-faint">No explanation given</span>] as [string, React.ReactNode]] : []),
     ["Modifications", a.modifications ? <span className="whitespace-pre-line">{a.modifications}</span> : <span className="text-faint">None given</span>],
   ];
   const record: [string, React.ReactNode][] = [
@@ -55,11 +56,12 @@ export default async function ApplicationDetail({ params }: PageProps<"/admin/ap
   return (
     <div className="space-y-8">
       <PageHeader
-        back={<BackLink href="/admin">Applications</BackLink>}
+        back={<BackLink href="/admin/applications">Applications</BackLink>}
         title={a.full_name}
         meta={<>
           <StatusBadge status={a.status} />
           <span className="text-sm text-mute">{a.reference}</span>
+          {a.model_not_listed && <span className="inline-flex h-6 items-center rounded-full border border-gold/50 px-2.5 text-xs font-medium text-gold">Vehicle needs review</span>}
           <span aria-hidden="true" className="text-line-strong max-sm:hidden">/</span>
           <span className="text-sm text-mute">Submitted {formatDateTime(a.submitted_at)}</span>
           {member && <Link href={`/admin/members/${member.id}`} className="text-sm text-ivory underline decoration-line-strong underline-offset-4 hover:decoration-ivory">View member</Link>}
@@ -80,7 +82,7 @@ export default async function ApplicationDetail({ params }: PageProps<"/admin/ap
             <PrivatePhoto src={photo} alt={`${a.manufacturer} ${a.model} submitted by ${a.full_name}`} className="aspect-[16/9] w-full bg-ink-3" />
             <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-6">
               <p className="flex items-center gap-3">
-                {a.vehicle_type === "motorcycle" ? <BikeIcon className="text-faint" /> : <CarIcon className="text-faint" />}
+                <CarIcon className="text-faint" />
                 <span className="title text-lg">{a.model_year} {a.manufacturer} {a.model}</span>
               </p>
               {photo && <a href={photo} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm text-mute hover:text-ivory">Open original <ArrowUpRight /></a>}
@@ -144,4 +146,8 @@ export default async function ApplicationDetail({ params }: PageProps<"/admin/ap
       </section>
     </div>
   );
+}
+
+function ReviewFlag({ children }: { children: React.ReactNode }) {
+  return <span className="mt-1.5 flex w-fit rounded-full border border-gold/45 px-2 py-0.5 text-xs text-gold sm:ml-2 sm:mt-0 sm:inline-flex">{children}</span>;
 }

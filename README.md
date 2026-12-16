@@ -1,33 +1,30 @@
-# MIDNIGHT Automotive Club — website, applications & admin
+# 777 Car Club — website, applications & admin
 
-Next.js 16 · React 19 · TypeScript · Tailwind CSS 4 · Supabase (Postgres, Auth, Storage) · Resend (optional email) · Vercel.
+A 777 Group company. Next.js 16 · React 19 · TypeScript · Tailwind CSS 4 · Supabase (Postgres, Auth, Storage) · Resend (optional email) · Vercel.
 
 | Route | What it is |
 |---|---|
-| `/` | Landing page: hero, About, pillars, The Next Drive, gallery, join CTA |
-| `/apply` | Membership application (single page, private photo upload) |
+| `/` | Home: hero, introduction, pillars, upcoming events (or the empty state), how membership works |
+| `/about`, `/club` | About the club; what membership is and how it works |
+| `/events` | Published events (drafts never appear), with "The next drive is coming" when none |
+| `/gallery` | Club photography with a keyboard-accessible viewer (preview imagery until real photos are uploaded) |
+| `/apply` | Three-step membership application with searchable manufacturer/model, private photo upload |
 | `/privacy`, `/rules` | Privacy Policy and Club Rules |
 | `/admin/login` | Administrator sign in (password + optional TOTP two-factor) |
-| `/admin` | Applications · Members · Events · Partners · Settings |
+| `/admin` | Dashboard · Applications · Members · Events · Gallery · Partners · Settings |
 
-See also: [`docs/ADMIN_GUIDE.md`](docs/ADMIN_GUIDE.md) · [`docs/SECURITY_REVIEW.md`](docs/SECURITY_REVIEW.md) · [`.env.example`](.env.example)
+See also: [`docs/MIGRATION_777.md`](docs/MIGRATION_777.md) (database migration and rollback) · [`docs/TEST_REPORT_777.md`](docs/TEST_REPORT_777.md) · [`docs/ADMIN_GUIDE.md`](docs/ADMIN_GUIDE.md) · [`docs/SECURITY_REVIEW.md`](docs/SECURITY_REVIEW.md) · [`.env.example`](.env.example)
 
 ---
 
-## What is done, and what needs your accounts
+## Before launch
 
-**Built and verified locally** (against a real local Supabase stack, 17 unit + 35 end-to-end tests):
-landing page, application form with validation and private photo upload, server-side file checks, duplicate and spam protection, admin login with MFA enforcement in the database, approve / reject / request-info workflow creating members, members search/filter/edit/CSV export, events (homepage feature, members-only location hiding), partners, settings, gallery, data-retention purge, audit log, all five email templates (sent to a mock provider).
-
-**Needs your configuration before launch** (nothing below has been created or deployed):
-
-1. A Supabase project (free tier works) — URL + keys.
-2. A Vercel project and domain.
-3. A Resend account with a verified sending domain (optional; without it the site works and the dashboard says "email not configured").
-4. Your real Instagram URL and contact email (entered in Admin → Settings).
-5. Real MIDNIGHT photography (hero + gallery). Current imagery is licensed Unsplash photography used as mood imagery (see `public/images/photo/CREDITS.md`); the gallery switches to your uploads automatically.
-6. Vector masters of the logo and monogram (current files are transparent PNGs made from the supplied rasters).
-7. Legal review of `/privacy` and `/rules` by a UAE professional (see notes in `src/app/privacy/page.tsx`).
+1. **Apply the 777 database migration to production** after a backup (`docs/MIGRATION_777.md`). Until then, new applications cannot be saved by this version.
+2. Real 777 Car Club photography (hero + gallery). Current imagery is licensed Unsplash preview photography (`public/images/photo/CREDITS.md`); the gallery switches to your uploads automatically.
+3. Approve the model catalogue in `src/lib/vehicles.ts` (manufacturers are final: 30 approved plus "Other / classic vehicle"; models are provisional).
+4. A vector (SVG) master of the 777 Car Club logo. Current files are transparent PNGs made from `brand-masters/777_Car_Club-original.png`.
+5. Your real Instagram URL and contact email (Admin → Settings), Resend sender name, and Supabase Auth email templates.
+6. Legal review of `/privacy` and `/rules`.
 
 ---
 
@@ -58,7 +55,7 @@ npm run test:e2e            # needs `npm run dev` + local Supabase running; set 
 
 ### 1. Supabase
 
-> **Already done (16 Dec 2026):** project `midnight-club` (ref `rlxrbbkaupysrojwbkci`, Mumbai, free tier) has the full schema, RLS and storage buckets applied. Start at step 3. If you later run `supabase link` + `db push`, first run `npx supabase migration list` and, if the two local migrations show as not applied, mark them with `npx supabase migration repair --status applied 20261216000000 20261216000100`.
+> **Already done (16 Dec 2026):** project `midnight-club` (technical name kept on purpose) (ref `rlxrbbkaupysrojwbkci`, Mumbai, free tier) has the full schema, RLS and storage buckets applied. Start at step 3. If you later run `supabase link` + `db push`, first run `npx supabase migration list` and, if the two local migrations show as not applied, mark them with `npx supabase migration repair --status applied 20261216000000 20261216000100`.
 
 1. Create a project at supabase.com (region close to the UAE, e.g. Frankfurt or Mumbai).
 2. Link and push the schema:
@@ -87,7 +84,7 @@ npm run test:e2e            # needs `npm run dev` + local Supabase running; set 
 ### 3. Email (optional, Resend)
 
 1. Create a Resend account, add and verify your domain (DNS records).
-2. Create an API key, set `RESEND_API_KEY` and `EMAIL_FROM="MIDNIGHT <hello@yourdomain>"` in Vercel, redeploy.
+2. Create an API key, set `RESEND_API_KEY` and `EMAIL_FROM="777 Car Club <hello@yourdomain>"` in Vercel, redeploy.
 3. In Admin → Settings, set "Send my notifications to" and confirm the toggles.
 
 Templates: application received, approved, rejected, more information requested, and new-application notice to the admin (`src/lib/email/templates.ts`). Nothing is ever reported as sent unless the provider accepted it.
@@ -100,13 +97,14 @@ Templates: application received, approved, rejected, more information requested,
 
 ---
 
-## Design system (V2)
+## Design system (777)
 
-- **Type:** Archivo (variable, Google Fonts via `next/font`), one family at two widths: expanded (`display` utility, uppercase) for headlines, normal width for reading and UI. `title` is the semi-expanded UI title style; `meta` is small uppercase metadata, used sparingly.
-- **Colour:** `#08090B` ink, `#111215` / `#17191C` / `#1D1F23` surfaces, `#F4F0E9` ivory, `#A1A3A7` / `#8A8C91` secondary text, `#292B2F` / `#3A3D42` lines. No accent colour. Status is shown by label + glyph shape + fill, never colour alone (`StatusBadge`).
-- **Radii:** 4px controls (`--radius-ctl`), 8px admin panels and dialogs (`--radius-panel`); photography on the public site is square-cornered.
-- **Admin kit:** `src/components/admin/ui.tsx` (Panel, PanelHeader, EmptyState, Segmented filters, Thumb, DefinitionRows), `PageHeader`, `SidePanel` (right-hand dialog, used for Add partner).
-- **Motion:** CSS only (no animation libraries): one hero load sequence, photo reveals, `@starting-style` dialog transitions. All disabled under `prefers-reduced-motion`.
+- **Type:** Host Grotesk for headlines, UI and reading (`display`, `title` utilities, sentence case); Newsreader serif used selectively for editorial lines (`editorial`). Both via `next/font`.
+- **Colour:** Obsidian `#08090B`, Carbon `#131518` (surfaces `#1A1D21`, `#22262B`), Ivory `#F4F0E9`, Titanium `#858B93`, and Champagne Gold `#D6B078` as a restrained accent (focus rings, active states, rules, review flags). No gradients, glass or neon.
+- **Radii:** 6px controls (`--radius-ctl`), 10px panels and dialogs (`--radius-panel`).
+- **Logo:** official 777 Car Club artwork only (`public/brand/777-car-club-lockup.png`, `777-mark.png`), via `src/components/Logo.tsx`.
+- **Motion:** Lenis smooth scrolling on the public site plus CSS transitions (hero settle, step fades, combobox). All off under `prefers-reduced-motion`.
+- **Admin kit:** `src/components/admin/ui.tsx`, `PageHeader`, `SidePanel`, `PublishBadge`, `StatusBadge`.
 
 ## Project layout
 
@@ -118,8 +116,9 @@ src/lib/                 validation, vehicle catalogue, email, auth gate, format
 src/components/          UI primitives, site header/footer, admin components
 supabase/migrations/     database schema, RLS policies, storage buckets, functions
 scripts/                 create-admin, seed-dev (local only)
+docs/                    admin guide, security review, 777 migration + rollback, test report
 tests/                   unit (Vitest) and end-to-end (Playwright + axe)
 brand-masters/           original supplied logo files (untouched)
 ```
 
-Edit the vehicle list in `src/lib/vehicles.ts`. It is a convenience list only: anything else can be entered as "not listed" and is flagged for manual review.
+Edit the vehicle catalogue in `src/lib/vehicles.ts` (one central file: 30 approved manufacturers, provisional models per manufacturer). Unlisted models and "Other / classic vehicle" entries are accepted and flagged for manual review.

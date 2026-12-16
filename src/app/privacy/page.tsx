@@ -13,8 +13,8 @@ export default function PrivacyPage() {
     <LegalPage title="Privacy Policy" updated="16 December 2026">
       <section>
         <p>
-          This policy explains what personal information MIDNIGHT Automotive Club (&ldquo;MIDNIGHT&rdquo;, &ldquo;we&rdquo;) collects, why,
-          and how it is protected. MIDNIGHT is a free, invitation-based automotive community based in Dubai, United Arab Emirates.
+          This policy explains what personal information 777 Car Club (&ldquo;the Club&rdquo;, &ldquo;we&rdquo;), operated by 777 Group, collects, why,
+          and how it is protected. The Club is a complimentary, application-reviewed automotive community based in Dubai, United Arab Emirates.
         </p>
       </section>
       <section>
@@ -44,7 +44,7 @@ export default function PrivacyPage() {
       <section>
         <h2>Who can see it</h2>
         <p>
-          Your application and photo are visible only to the MIDNIGHT administrator. They are stored privately with our
+          Your application and photo are visible only to 777 Car Club administrators. They are stored privately with our
           infrastructure providers (Supabase for the database and file storage, Vercel for hosting, and an email delivery
           provider for transactional emails), who process data on our behalf. Some of these providers may store data outside the UAE.
         </p>

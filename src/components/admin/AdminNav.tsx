@@ -3,13 +3,15 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ComponentType } from "react";
 import { Logo } from "@/components/Logo";
-import { CalendarIcon, CloseIcon, ExternalIcon, HandshakeIcon, InboxIcon, LogoutIcon, MenuIcon, SettingsIcon, UsersIcon } from "@/components/ui/Icons";
+import { CalendarIcon, CloseIcon, ExternalIcon, HandshakeIcon, DashboardIcon, ImageIcon, InboxIcon, LogoutIcon, MenuIcon, SettingsIcon, UsersIcon } from "@/components/ui/Icons";
 import { signOut } from "@/app/admin/actions";
 
-const ITEMS: { href: string; label: string; icon: ComponentType<{ className?: string }>; exact?: boolean; alsoMatch?: string }[] = [
-  { href: "/admin", label: "Applications", icon: InboxIcon, exact: true, alsoMatch: "/admin/applications" },
+const ITEMS: { href: string; label: string; icon: ComponentType<{ className?: string }>; exact?: boolean }[] = [
+  { href: "/admin", label: "Dashboard", icon: DashboardIcon, exact: true },
+  { href: "/admin/applications", label: "Applications", icon: InboxIcon },
   { href: "/admin/members", label: "Members", icon: UsersIcon },
   { href: "/admin/events", label: "Events", icon: CalendarIcon },
+  { href: "/admin/gallery", label: "Gallery", icon: ImageIcon },
   { href: "/admin/partners", label: "Partners", icon: HandshakeIcon },
   { href: "/admin/settings", label: "Settings", icon: SettingsIcon },
 ];
@@ -31,7 +33,7 @@ export function AdminNav({ pendingCount, email }: { pendingCount: number; email?
   }, [open]);
 
   const isActive = (i: (typeof ITEMS)[number]) =>
-    i.exact ? pathname === i.href || (i.alsoMatch ? pathname.startsWith(i.alsoMatch) : false) : pathname.startsWith(i.href);
+    i.exact ? pathname === i.href : pathname.startsWith(i.href);
 
   const links = (
     <ul className="space-y-0.5">
@@ -47,7 +49,7 @@ export function AdminNav({ pendingCount, email }: { pendingCount: number; email?
                 active ? "bg-ink-3 text-ivory" : "text-mute hover:bg-ink-2 hover:text-ivory"
               }`}
             >
-              {active && <span aria-hidden="true" className="absolute -left-3 top-2 bottom-2 w-[2px] rounded-full bg-ivory" />}
+              {active && <span aria-hidden="true" className="absolute -left-3 top-2 bottom-2 w-[2px] rounded-full bg-gold" />}
               <Icon className={`size-[18px] ${active ? "text-ivory" : "text-faint group-hover:text-ivory"}`} />
               <span className="flex-1">{i.label}</span>
               {i.label === "Applications" && pendingCount > 0 && (
@@ -82,8 +84,8 @@ export function AdminNav({ pendingCount, email }: { pendingCount: number; email?
     <>
       {/* Desktop sidebar */}
       <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-line bg-ink px-6 pb-6 pt-7 lg:flex">
-        <Link href="/admin" aria-label="MIDNIGHT admin — applications" className="mb-2 flex items-center">
-          <Logo className="[&_img:first-child]:!h-8 [&_img:last-child]:!h-[15px]" />
+        <Link href="/admin" aria-label="777 Car Club admin, dashboard" className="mb-2 flex items-center">
+          <Logo className="w-24" />
         </Link>
         <p className="mb-9 text-small text-mute">Club administration</p>
         <p className="meta mb-2 px-3 text-[0.6875rem] text-faint">Manage</p>
@@ -94,8 +96,8 @@ export function AdminNav({ pendingCount, email }: { pendingCount: number; email?
       {/* Mobile and tablet top bar */}
       <div className="sticky top-0 z-30 border-b border-line bg-ink/90 backdrop-blur-md lg:hidden">
         <div className="flex h-14 items-center justify-between px-4 sm:px-6">
-          <Link href="/admin" aria-label="Applications" className="flex items-center gap-3">
-            <Logo variant="monogram" className="w-8" />
+          <Link href="/admin" aria-label="777 Car Club admin, dashboard" className="flex items-center gap-3">
+            <Logo className="w-14" />
             <span className="text-sm font-medium text-mute">Admin</span>
           </Link>
           <button type="button" className="-mr-2 inline-flex size-11 items-center justify-center rounded-[var(--radius-ctl)]" aria-expanded={open} aria-controls="admin-mobile-nav"

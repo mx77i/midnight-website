@@ -18,6 +18,14 @@ export type PublicEvent = {
   image_path: string | null;
 };
 
+export type PublicEventListItem = PublicEvent & {
+  id: string;
+  status: "upcoming" | "completed" | "cancelled";
+  category: string | null;
+  capacity: number | null;
+  featured: boolean;
+};
+
 export type GalleryImage = { id: string; src: string; alt: string };
 
 const DEFAULT_SETTINGS: PublicSettings = {
@@ -39,15 +47,27 @@ export async function getPublicSettings(): Promise<PublicSettings> {
   return data;
 }
 
-export async function getHomepageEvent(): Promise<PublicEvent | null> {
+/** Published events, split into upcoming (soonest first) and past (latest first). */
+export async function getPublicEvents(): Promise<{ upcoming: PublicEventListItem[]; past: PublicEventListItem[] }> {
   const db = createPublicClient();
-  if (!db) return null;
-  const { data, error } = await db.rpc("public_homepage_event").maybeSingle<PublicEvent>();
-  if (error) return null;
-  return data ?? null;
+  if (!db) return { upcoming: [], past: [] };
+  const { data, error } = await db.rpc("public_events");
+  if (error || !data) return { upcoming: [], past: [] };
+  const rows = data as PublicEventListItem[];
+  const now = Date.now();
+  const isPast = (e: PublicEventListItem) => e.status === "completed" || (e.starts_at !== null && new Date(e.starts_at).getTime() < now - 6 * 3600_000);
+  const upcoming = rows
+    .filter((e) => !isPast(e))
+    .sort((a, b) =>
+      Number(b.featured) - Number(a.featured) ||
+      (a.starts_at ? new Date(a.starts_at).getTime() : Infinity) - (b.starts_at ? new Date(b.starts_at).getTime() : Infinity));
+  const past = rows.filter(isPast).sort((a, b) => new Date(b.starts_at ?? 0).getTime() - new Date(a.starts_at ?? 0).getTime());
+  return { upcoming, past };
 }
 
-export async function getGallery(): Promise<GalleryImage[]> {
+export const GALLERY_MAX = 24;
+
+export async function getGallery(limit = GALLERY_MAX): Promise<GalleryImage[]> {
   const db = createPublicClient();
   if (!db) return [];
   const { data, error } = await db
@@ -55,7 +75,7 @@ export async function getGallery(): Promise<GalleryImage[]> {
     .select("id, image_path, alt")
     .order("sort_order", { ascending: true })
     .order("created_at", { ascending: true })
-    .limit(6);
+    .limit(limit);
   if (error || !data) return [];
   return data.map((g) => ({ id: g.id, src: publicMediaUrl(g.image_path), alt: g.alt }));
 }

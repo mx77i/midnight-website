@@ -4,18 +4,19 @@ import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { ApplicationForm } from "./ApplicationForm";
 import { getPublicSettings } from "@/lib/public-data";
-import bmw from "../../../public/images/photo/apply-bmw.jpg";
+import amgDesert from "../../../public/images/photo/apply-amg-desert.jpg";
 
 export const metadata: Metadata = {
-  title: "Membership application",
-  description: "Apply to join MIDNIGHT, a curated automotive community in Dubai. Membership is free.",
+  title: "Apply for membership",
+  description: "Apply to join 777 Car Club, a private automotive community in Dubai. Membership is complimentary and every application is reviewed individually.",
+  alternates: { canonical: "/apply" },
 };
 export const dynamic = "force-dynamic";
 
 const FACTS = [
-  { k: "Membership", v: "Free to join" },
+  { k: "Membership", v: "Complimentary" },
   { k: "Review", v: "Every application is read individually" },
-  { k: "For", v: "European performance cars and sport motorcycles" },
+  { k: "Takes", v: "About three minutes, in three steps" },
 ];
 
 export default async function ApplyPage() {
@@ -23,20 +24,18 @@ export default async function ApplyPage() {
   return (
     <>
       <Header />
-      <main id="main" className="lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] 3xl:grid-cols-[minmax(0,3fr)_minmax(0,5fr)]">
-        {/* Photographic introduction: compact band on mobile, sticky panel on desktop. */}
-        <aside aria-label="About membership" className="relative isolate overflow-hidden lg:sticky lg:top-0 lg:h-dvh">
-          <Image src={bmw} alt="" priority placeholder="blur" fill sizes="(min-width: 1024px) 42vw, 100vw" className="hero-image -z-10 object-cover object-[50%_62%] lg:object-contain lg:object-top" />
-          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/10 to-ink/30 lg:via-transparent lg:to-ink/20" />
-          <div aria-hidden="true" className="absolute inset-x-0 top-0 -z-10 h-36 bg-gradient-to-b from-ink via-ink/70 to-transparent" />
-          <div aria-hidden="true" className="apply-scan absolute inset-x-0 bottom-0 -z-10 h-px lg:inset-y-0 lg:left-auto lg:right-0 lg:h-auto lg:w-px" />
-          <div className="flex min-h-[27rem] flex-col justify-end px-5 pb-8 pt-28 sm:min-h-[34rem] sm:px-8 lg:h-full lg:px-12 lg:pb-12">
-            <p className="display hidden max-w-md text-[clamp(1.75rem,3.4vw,3.25rem)] lg:block">Membership by application.</p>
-            <p className="text-sm text-ivory/80 lg:hidden">Free to join. Every application is read individually.</p>
-            <dl className="mt-10 hidden max-w-md gap-4 border-t border-ivory/15 pt-6 text-sm lg:grid">
+      <main id="main" className="lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        {/* Desktop: editorial introduction beside the form. Mobile: the form comes first, with a short line of context. */}
+        <aside aria-label="About membership" className="relative isolate hidden overflow-hidden lg:sticky lg:top-0 lg:block lg:h-dvh">
+          <Image src={amgDesert} alt="" priority placeholder="blur" fill sizes="42vw" className="hero-image -z-10 object-cover object-[35%_60%]" />
+          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/40 to-ink/50" />
+          <div className="flex h-full flex-col justify-end px-12 pb-14 pt-28">
+            <span aria-hidden="true" className="h-px w-10 bg-gold" />
+            <p className="editorial mt-8 max-w-md text-[clamp(1.75rem,2.6vw,2.5rem)] text-ivory">Bring the car you love. We will take care of the drive.</p>
+            <dl className="mt-10 grid max-w-md gap-4 border-t border-ivory/15 pt-6 text-sm">
               {FACTS.map((f) => (
                 <div key={f.k} className="grid grid-cols-[7rem_1fr] gap-4">
-                  <dt className="text-mute">{f.k}</dt>
+                  <dt className="text-faint">{f.k}</dt>
                   <dd className="text-ivory/90">{f.v}</dd>
                 </div>
               ))}
@@ -44,26 +43,25 @@ export default async function ApplyPage() {
           </div>
         </aside>
 
-        <div className="apply-surface px-5 pb-24 pt-12 sm:px-8 lg:px-16 lg:pb-32 lg:pt-36 xl:px-24 3xl:px-16">
-          <div className="mx-auto max-w-[38rem] lg:mx-0 3xl:max-w-[84rem]">
+        <div className="px-5 pb-24 pt-24 sm:px-8 sm:pt-32 lg:px-16 lg:pb-32 lg:pt-36 xl:px-24">
+          <div className="mx-auto max-w-[40rem] lg:mx-0">
             {settings.applications_open ? (
               <ApplicationForm
                 intro={
-                  <header className="mb-14">
-                    <h1 className="display text-[clamp(2rem,4.6vw,3.25rem)]">Membership application</h1>
-                    <p className="mt-6 max-w-lg text-[1.0625rem] leading-relaxed text-ivory/80">
-                      Tell us about yourself and what you drive. Everything is on this one page and takes about three minutes.
-                      Membership is free and every application is reviewed individually.
+                  <header className="mb-10">
+                    <h1 className="display text-[clamp(2.25rem,5vw,3.5rem)]">Apply for membership</h1>
+                    <p className="mt-5 max-w-lg text-[1.0625rem] leading-relaxed text-ivory/80">
+                      Three short steps. Membership is complimentary and every application is reviewed individually.
                     </p>
                   </header>
                 }
               />
             ) : (
               <>
-                <h1 className="display text-[clamp(2rem,4.6vw,3.25rem)]">Membership application</h1>
+                <h1 className="display text-[clamp(2.25rem,5vw,3.5rem)]">Apply for membership</h1>
                 <div role="status" className="mt-10 rounded-[var(--radius-panel)] border border-line bg-ink-2 p-6 sm:p-8">
                   <h2 className="title text-xl">Applications are currently closed.</h2>
-                  <p className="mt-3 leading-relaxed text-mute">Please check back soon, or follow MIDNIGHT on Instagram for news on when they reopen.</p>
+                  <p className="mt-3 leading-relaxed text-mute">Please check back soon, or follow 777 Car Club on Instagram to hear when they reopen.</p>
                 </div>
               </>
             )}

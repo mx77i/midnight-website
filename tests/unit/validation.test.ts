@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { applicationSchema, normalizeInstagram, normalizePhone, resolveVehicle } from "@/lib/validation";
-import { OTHER, isListedVehicle, MANUFACTURERS } from "@/lib/vehicles";
+import { OTHER, UNLISTED, isListedVehicle, MANUFACTURERS, MODELS } from "@/lib/vehicles";
 
 const base = {
   submissionKey: "6f1c3c3e-6a7b-4d8e-9f00-1a2b3c4d5e6f",
@@ -8,7 +8,6 @@ const base = {
   instagram: "@Test.Person",
   email: "TEST@example.com ",
   whatsapp: "+971 50 123 4567",
-  vehicleType: "car",
   manufacturer: "Porsche",
   model: "911 GT3",
   modelYear: 2023,
@@ -22,11 +21,17 @@ const base = {
 
 describe("normalisers", () => {
   it("normalises Instagram handles and URLs", () => {
-    expect(normalizeInstagram("@Midnight.Club")).toBe("midnight.club");
-    expect(normalizeInstagram("https://www.instagram.com/midnight_ae/?igsh=x")).toBe("midnight_ae");
+    expect(normalizeInstagram("@CarClub.777")).toBe("carclub.777");
+    expect(normalizeInstagram("https://www.instagram.com/carclub_ae/?igsh=x")).toBe("carclub_ae");
   });
   it("normalises phone numbers", () => {
     expect(normalizePhone("00971 (50) 123-4567")).toBe("+971501234567");
+    expect(normalizePhone("+44 7700 900123")).toBe("+447700900123");
+  });
+  it("adds +971 to UAE mobile numbers written locally", () => {
+    expect(normalizePhone("050 123 4567")).toBe("+971501234567");
+    expect(normalizePhone("55 123 4567")).toBe("+971551234567");
+    expect(normalizePhone("+971 050 123 4567")).toBe("+971501234567");
   });
 });
 
@@ -47,41 +52,57 @@ describe("applicationSchema", () => {
     expect(paths).toContain("acceptRules");
     expect(paths).toContain("acceptPrivacy");
   });
-  it("rejects phone numbers without country code", () => {
-    expect(applicationSchema.safeParse({ ...base, whatsapp: "0501234567" }).success).toBe(false);
+  it("accepts UAE numbers without country code, rejects other local numbers", () => {
+    expect(applicationSchema.safeParse({ ...base, whatsapp: "0501234567" }).success).toBe(true);
+    expect(applicationSchema.safeParse({ ...base, whatsapp: "07700900123" }).success).toBe(false);
   });
   it("rejects photo paths outside the incoming folder (path traversal)", () => {
     expect(applicationSchema.safeParse({ ...base, photoPath: "../site-media/x.jpg" }).success).toBe(false);
     expect(applicationSchema.safeParse({ ...base, photoPath: "incoming/abc.exe" }).success).toBe(false);
   });
-  it("requires a free-text model when 'not listed' is chosen", () => {
-    expect(applicationSchema.safeParse({ ...base, model: OTHER }).success).toBe(false);
-    const ok = applicationSchema.safeParse({ ...base, model: OTHER, modelOther: "911 Sport Classic" });
+  it("resolves a listed vehicle without flags", () => {
+    const r = applicationSchema.safeParse(base);
+    expect(r.success && resolveVehicle(r.data)).toEqual({ manufacturer: "Porsche", model: "911 GT3", notListed: false, otherVehicle: false });
+  });
+  it("requires a typed model when 'My model isn't listed' is chosen, and flags it", () => {
+    expect(applicationSchema.safeParse({ ...base, model: UNLISTED }).success).toBe(false);
+    const ok = applicationSchema.safeParse({ ...base, model: UNLISTED, modelOther: "911 Sport Classic" });
     expect(ok.success).toBe(true);
-    if (ok.success) expect(resolveVehicle(ok.data)).toEqual({ manufacturer: "Porsche", model: "911 Sport Classic", notListed: true });
+    if (ok.success) expect(resolveVehicle(ok.data)).toEqual({ manufacturer: "Porsche", model: "911 Sport Classic", notListed: true, otherVehicle: false });
   });
-  it("supports an unlisted manufacturer and flags it", () => {
-    const r = applicationSchema.safeParse({ ...base, manufacturer: OTHER, manufacturerOther: "Pagani", model: OTHER, modelOther: "Huayra" });
+  it("supports Other / classic vehicles with year, notes and manual review", () => {
+    expect(applicationSchema.safeParse({ ...base, manufacturer: OTHER, model: "" }).success).toBe(false);
+    const r = applicationSchema.safeParse({ ...base, manufacturer: OTHER, manufacturerOther: "Mercedes-Benz", model: "", modelOther: "300 SL Gullwing", modelYear: 1955, vehicleNotes: "Restored in 2019." });
     expect(r.success).toBe(true);
-    if (r.success) expect(resolveVehicle(r.data).notListed).toBe(true);
+    if (r.success) {
+      expect(resolveVehicle(r.data)).toEqual({ manufacturer: "Mercedes-Benz", model: "300 SL Gullwing", notListed: true, otherVehicle: true });
+      expect(r.data.vehicleNotes).toBe("Restored in 2019.");
+    }
   });
-  it("rejects a manufacturer of the wrong vehicle type", () => {
-    expect(applicationSchema.safeParse({ ...base, vehicleType: "motorcycle" }).success).toBe(false);
+  it("accepts pre-1950 classics but not impossible years", () => {
+    expect(applicationSchema.safeParse({ ...base, manufacturer: OTHER, manufacturerOther: "Bugatti", modelOther: "Type 35", modelYear: 1926 }).success).toBe(true);
+    expect(applicationSchema.safeParse({ ...base, modelYear: 1899 }).success).toBe(false);
+    expect(applicationSchema.safeParse({ ...base, modelYear: new Date().getFullYear() + 2 }).success).toBe(false);
   });
-  it("strips the GT-R hint from the stored manufacturer", () => {
-    const r = applicationSchema.safeParse({ ...base, manufacturer: "Nissan (GT-R only)", model: "GT-R NISMO" });
-    expect(r.success && resolveVehicle(r.data)).toEqual({ manufacturer: "Nissan", model: "GT-R NISMO", notListed: false });
+  it("rejects manufacturers that are not approved, and models from another manufacturer", () => {
+    expect(applicationSchema.safeParse({ ...base, manufacturer: "Nissan", model: "GT-R" }).success).toBe(false);
+    expect(applicationSchema.safeParse({ ...base, model: "Huracán" }).success).toBe(false);
   });
 });
 
 describe("catalogue", () => {
-  it("separates cars and motorcycles", () => {
-    expect(MANUFACTURERS.car).toContain("Ferrari");
-    expect(MANUFACTURERS.motorcycle).toContain("Ducati");
-    expect(MANUFACTURERS.car).not.toContain("Ducati");
+  it("lists exactly the approved manufacturers", () => {
+    expect(MANUFACTURERS).toHaveLength(30);
+    // Order is exactly as approved in the brief (it places KTM before Koenigsegg).
+    expect(MANUFACTURERS[0]).toBe("Abarth");
+    expect(MANUFACTURERS.at(-1)).toBe("Zenvo");
+    expect(MANUFACTURERS).not.toContain("Nissan");
+  });
+  it("has a model list for every manufacturer", () => {
+    for (const m of MANUFACTURERS) expect(MODELS[m].length).toBeGreaterThan(0);
   });
   it("only lists catalogue models as listed", () => {
-    expect(isListedVehicle("car", "Porsche", "911 GT3")).toBe(true);
-    expect(isListedVehicle("car", "Porsche", "Mustang")).toBe(false);
+    expect(isListedVehicle("Porsche", "911 GT3")).toBe(true);
+    expect(isListedVehicle("Porsche", "Mustang")).toBe(false);
   });
 });

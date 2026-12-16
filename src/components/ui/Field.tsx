@@ -3,13 +3,13 @@ import type { ComponentProps, ReactNode } from "react";
 export const controlClass =
   "block w-full min-h-12 rounded-[var(--radius-ctl)] bg-ink-2 border border-line px-4 text-body text-ivory placeholder:text-faint " +
   "transition-[border-color,background-color,box-shadow] duration-200 hover:border-line-strong " +
-  "focus:border-ivory/70 focus:bg-ink-3 focus:outline-none focus:shadow-[0_0_0_3px_rgb(244_240_233_/_0.08)] " +
+  "focus:border-gold/70 focus:bg-ink-3 focus:outline-none focus:shadow-[0_0_0_3px_rgb(214_176_120_/_0.12)] " +
   "aria-[invalid=true]:border-danger/70 disabled:cursor-not-allowed disabled:opacity-50";
 
 /** Compact control for admin toolbars. */
 export const controlClassSm =
   "block w-full h-10 rounded-[var(--radius-ctl)] bg-ink-2 border border-line px-3.5 text-sm text-ivory placeholder:text-faint " +
-  "transition-[border-color,box-shadow] duration-200 hover:border-line-strong focus:border-ivory/70 focus:outline-none focus:shadow-[0_0_0_3px_rgb(244_240_233_/_0.08)]";
+  "transition-[border-color,box-shadow] duration-200 hover:border-line-strong focus:border-gold/70 focus:outline-none focus:shadow-[0_0_0_3px_rgb(214_176_120_/_0.12)]";
 
 export function Field({
   id,

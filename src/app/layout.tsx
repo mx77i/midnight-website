@@ -1,31 +1,41 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo } from "next/font/google";
+import { Host_Grotesk, Newsreader } from "next/font/google";
 import { SITE_URL } from "@/lib/env";
+import { BRAND } from "@/lib/brand";
 import "./globals.css";
 
-// One variable family at two widths: expanded for display, normal for reading and UI.
-const archivo = Archivo({
-  variable: "--font-archivo",
+const hostGrotesk = Host_Grotesk({
+  variable: "--font-host-grotesk",
   subsets: ["latin"],
-  axes: ["wdth"],
+  display: "swap",
+});
+
+// Editorial serif, used selectively (introductions and statements), so only roman + italic at 400.
+const newsreader = Newsreader({
+  variable: "--font-newsreader",
+  subsets: ["latin"],
+  style: ["normal", "italic"],
   display: "swap",
 });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "MIDNIGHT Automotive Club — Dubai",
-    template: "%s — MIDNIGHT Automotive Club",
+    default: `${BRAND.name} — Dubai`,
+    template: `%s — ${BRAND.name}`,
   },
-  description:
-    "A curated automotive community for European performance cars and sport motorcycles. Based in Dubai.",
+  description: BRAND.description,
+  applicationName: BRAND.name,
   openGraph: {
-    title: "MIDNIGHT Automotive Club",
-    description: "Driven by the same passion. A curated automotive community based in Dubai.",
-    images: [{ url: "/images/og-v2.jpg", width: 1200, height: 630, alt: "MIDNIGHT Automotive Club" }],
+    title: BRAND.name,
+    description: BRAND.shareDescription,
+    siteName: BRAND.name,
+    images: [{ url: "/images/og-777.jpg", width: 1200, height: 630, alt: `${BRAND.name}, Dubai` }],
     type: "website",
     locale: "en_AE",
   },
+  twitter: { card: "summary_large_image", title: BRAND.name, description: BRAND.shareDescription, images: ["/images/og-777.jpg"] },
+  alternates: { canonical: "/" },
 };
 
 export const viewport: Viewport = {
@@ -35,7 +45,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${archivo.variable} antialiased`}>
+    <html lang="en" className={`${hostGrotesk.variable} ${newsreader.variable} antialiased`}>
       <body className="min-h-dvh bg-ink text-ivory">{children}</body>
     </html>
   );

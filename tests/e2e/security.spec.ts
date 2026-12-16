@@ -34,12 +34,27 @@ test.describe("database and storage access rules", () => {
     const db = service();
     await db.from("events").update({ show_on_homepage: false }).eq("show_on_homepage", true);
     const { data: ev } = await db.from("events").insert({
-      title: "E2E private drive", visibility: "members", location_name: "SECRET-SPOT", location_details: "PIN-123", status: "upcoming", show_on_homepage: true,
+      title: "E2E private drive", visibility: "members", location_name: "SECRET-SPOT", location_details: "PIN-123", status: "upcoming", show_on_homepage: true, published: true,
     }).select("id").single();
     const { data } = await anon().rpc("public_homepage_event").maybeSingle<Record<string, unknown>>();
     expect(data?.title).toBe("E2E private drive");
     expect(data?.location_name).toBeNull();
     expect(JSON.stringify(data)).not.toContain("PIN-123");
+    const { data: list } = await anon().rpc("public_events");
+    const row = (list as Record<string, unknown>[]).find((e) => e.id === ev!.id);
+    expect(row?.location_name).toBeNull();
+    expect(JSON.stringify(list)).not.toContain("PIN-123");
+    expect(JSON.stringify(list)).not.toContain("SECRET-SPOT");
+    await db.from("events").delete().eq("id", ev!.id);
+  });
+
+  test("draft events are never returned publicly", async () => {
+    const db = service();
+    const { data: ev } = await db.from("events").insert({ title: "E2E draft only", visibility: "public", status: "upcoming", published: false }).select("id").single();
+    const { data: list } = await anon().rpc("public_events");
+    expect((list as { id: string }[]).some((e) => e.id === ev!.id)).toBe(false);
+    const { data: direct } = await anon().from("events").select("id").eq("id", ev!.id);
+    expect(direct ?? []).toHaveLength(0);
     await db.from("events").delete().eq("id", ev!.id);
   });
 

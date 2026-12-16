@@ -4,6 +4,8 @@ import { formatEventDate } from "@/lib/format";
 import { publicMediaUrl } from "@/lib/public-data";
 import { PageHeader } from "@/components/admin/PageHeader";
 import { StatusBadge } from "@/components/admin/StatusBadge";
+import { PublishBadge } from "@/components/admin/PublishBadge";
+import { categoryLabel } from "@/lib/events";
 import { EmptyState, Panel } from "@/components/admin/ui";
 import { ButtonLink } from "@/components/ui/Button";
 import { CalendarIcon, ChevronRight, HomeIcon, LockIcon, PinIcon, PlusIcon } from "@/components/ui/Icons";
@@ -11,13 +13,13 @@ import { CalendarIcon, ChevronRight, HomeIcon, LockIcon, PinIcon, PlusIcon } fro
 export default async function EventsPage() {
   const { supabase } = await requireAdmin();
   const { data: events, error } = await supabase.from("events")
-    .select("id, title, starts_at, status, visibility, show_on_homepage, location_name, image_path")
+    .select("id, title, starts_at, status, visibility, show_on_homepage, location_name, image_path, published, category")
     .order("starts_at", { ascending: false, nullsFirst: true });
   const newButton = <ButtonLink href="/admin/events/new"><PlusIcon /> New event</ButtonLink>;
 
   return (
     <div className="space-y-8">
-      <PageHeader title="Events" description="Drives and meets. The event you mark for the homepage appears there as “The next drive”." actions={newButton} />
+      <PageHeader title="Events" description="Drives, meets and private events. Only published events appear on the website; drafts stay here." actions={newButton} />
 
       <Panel as="div" className="overflow-hidden">
         {error ? (
@@ -26,7 +28,7 @@ export default async function EventsPage() {
           <EmptyState
             icon={<CalendarIcon className="size-[18px]" />}
             title="No events yet."
-            body="Until you add one, the homepage says “Something is in the works.”"
+            body="Until you publish one, the website says “The next drive is coming.”"
             action={<ButtonLink href="/admin/events/new" variant="secondary" size="sm"><PlusIcon /> Create the first event</ButtonLink>}
           />
         ) : (
@@ -58,9 +60,11 @@ export default async function EventsPage() {
                         </span>
                       </span>
                       <span className="mt-2.5 flex flex-wrap items-center gap-2">
+                        <PublishBadge published={e.published} />
                         <StatusBadge status={e.status} />
+                        {categoryLabel(e.category) && <span className="inline-flex h-6 items-center rounded-full border border-line-strong px-2.5 text-xs text-ivory-dim">{categoryLabel(e.category)}</span>}
                         {e.show_on_homepage && (
-                          <span className="inline-flex h-6 items-center gap-1.5 rounded-full border border-ivory/35 px-2.5 text-xs font-medium text-ivory"><HomeIcon /> On homepage</span>
+                          <span className="inline-flex h-6 items-center gap-1.5 rounded-full border border-ivory/35 px-2.5 text-xs font-medium text-ivory"><HomeIcon /> Featured</span>
                         )}
                       </span>
                     </span>

@@ -9,7 +9,7 @@ async function login(page: Page) {
   await page.getByLabel("Email").fill(ADMIN_EMAIL);
   await page.getByLabel("Password").fill(ADMIN_PASSWORD);
   await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page.getByRole("heading", { name: "Applications" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
 }
 
 async function seedApplication(name: string, make = "Ferrari", model = "Roma") {
@@ -18,7 +18,7 @@ async function seedApplication(name: string, make = "Ferrari", model = "Roma") {
   await db.storage.from("application-photos").upload(p, readFileSync(path.join(__dirname, "fixtures/car.jpg")), { contentType: "image/jpeg" });
   const email = `e2e-admin-${randomUUID().slice(0, 8)}@example.com`;
   const { data, error } = await db.from("applications").insert({
-    reference: `MAC-2026-${randomUUID().replace(/-/g, "").slice(0, 6).toUpperCase()}`, submission_key: randomUUID(),
+    reference: `777-2026-${randomUUID().replace(/-/g, "").slice(0, 6).toUpperCase()}`, submission_key: randomUUID(),
     full_name: name, instagram: "e2e_" + randomUUID().slice(0, 6), email, whatsapp: "+971500000000",
     vehicle_type: "car", manufacturer: make, model, model_year: 2024, photo_path: p,
     rules_accepted_at: new Date().toISOString(), privacy_accepted_at: new Date().toISOString(),
@@ -57,7 +57,11 @@ test("a signed-in non-admin user gets no data", async () => {
 test("approve creates exactly one member; counts come from the database", async ({ page }) => {
   const app = await seedApplication("E2E Approve Me");
   await login(page);
-  const { count: before } = await service().from("applications").select("id", { count: "exact", head: true }).eq("status", "approved");
+  const db0 = service();
+  const { count: pending } = await db0.from("applications").select("id", { count: "exact", head: true }).in("status", ["pending", "info_requested"]);
+  await expect(page.getByTestId("count-pending")).toHaveText(String(pending));
+  await page.goto("/admin/applications");
+  const { count: before } = await db0.from("applications").select("id", { count: "exact", head: true }).eq("status", "approved");
   await expect(page.getByTestId("count-approved")).toHaveText(String(before));
 
   await page.goto(`/admin/applications/${app.id}`);
@@ -114,27 +118,65 @@ test("reject with a private note, and request more information", async ({ page }
 test("search and filters", async ({ page }) => {
   await seedApplication("E2E Searchable Person", "Lamborghini", "Huracán");
   await login(page);
-  await page.goto("/admin?q=Lamborghini");
+  await page.goto("/admin/applications?q=Lamborghini");
   await expect(page.getByText("E2E Searchable Person").first()).toBeVisible();
-  await page.goto("/admin?q=zzzz-no-match");
+  await page.goto("/admin/applications?q=zzzz-no-match");
   await expect(page.getByText("No applications match these filters.")).toBeVisible();
-  await page.goto("/admin?status=rejected&type=motorcycle&q=Lamborghini");
+  await page.goto("/admin/applications?status=rejected&q=Lamborghini");
   await expect(page.getByText("No applications match these filters.")).toBeVisible();
+  // Old bookmarked links to /admin?q=… still land on the list.
+  await page.goto("/admin?q=Lamborghini");
+  await expect(page).toHaveURL(/\/admin\/applications\?q=Lamborghini/);
+  await expect(page.getByText("E2E Searchable Person").first()).toBeVisible();
 });
 
-test("event editing updates the homepage", async ({ page }) => {
+test("draft events stay private; published events appear on the website", async ({ page }) => {
   await service().from("events").delete().like("title", "E2E%");
   await login(page);
   await page.goto("/admin/events/new");
   await page.getByLabel("Title").fill("E2E Sunrise Drive");
   await page.getByLabel("Date and time (Dubai)").fill("2027-02-20T06:00");
+  await page.getByLabel("Category").selectOption("drive");
+  await page.getByLabel("Capacity (cars)").fill("25");
   await page.getByLabel("Location (public)").fill("Hatta");
-  await page.getByLabel(/Show on the homepage/).check();
   await page.getByRole("button", { name: "Create event" }).click();
   await expect(page.getByText("Event created.")).toBeVisible();
+
+  // Draft: not on the website, not returned by the public API.
+  const { data: pub1 } = await anon().rpc("public_events");
+  expect((pub1 ?? []).map((e: { title: string }) => e.title)).not.toContain("E2E Sunrise Drive");
+  await page.goto("/events");
+  await expect(page.getByText("E2E Sunrise Drive")).toHaveCount(0);
+
+  const { data: ev } = await service().from("events").select("id").eq("title", "E2E Sunrise Drive").single();
+  await page.goto(`/admin/events/${ev!.id}`);
+  await page.getByLabel("Published on the website").check();
+  await page.getByLabel("Feature first on the homepage").check();
+  await page.getByRole("button", { name: /Save/ }).click();
+  await expect(page.getByText(/saved|updated/i).first()).toBeVisible();
+
+  await page.goto("/events");
+  await expect(page.getByRole("heading", { name: "E2E Sunrise Drive" })).toBeVisible();
+  await expect(page.getByText("Hatta").first()).toBeVisible();
+  await expect(page.getByText("25 cars").first()).toBeVisible();
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "E2E Sunrise Drive" })).toBeVisible();
-  await expect(page.getByText("Hatta")).toBeVisible();
-  await expect(page.getByText("Saturday")).toBeVisible();
   await service().from("events").delete().like("title", "E2E%");
+});
+
+test("dashboard lists vehicles that need review", async ({ page }) => {
+  const db = service();
+  const p = `incoming/${randomUUID()}.jpg`;
+  await db.from("applications").insert({
+    reference: `777-2026-${randomUUID().replace(/-/g, "").slice(0, 6).toUpperCase()}`, submission_key: randomUUID(),
+    full_name: "E2E Classic Owner", instagram: "e2e_" + randomUUID().slice(0, 6), email: `e2e-admin-${randomUUID().slice(0, 8)}@example.com`,
+    whatsapp: "+971500000000", vehicle_type: "car", manufacturer: "Jaguar", model: "E-Type", model_year: 1964, photo_path: p,
+    model_not_listed: true, other_vehicle: true, vehicle_notes: "Series 1",
+    rules_accepted_at: new Date().toISOString(), privacy_accepted_at: new Date().toISOString(),
+  });
+  await login(page);
+  await page.getByRole("link", { name: /needs? manual review/ }).click();
+  await expect(page).toHaveURL(/review=1/);
+  await expect(page.getByText("E2E Classic Owner").first()).toBeVisible();
+  await expect(page.getByText("Other / classic").first()).toBeVisible();
 });

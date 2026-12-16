@@ -2,17 +2,15 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { requireAdmin } from "@/lib/auth";
 import { isEmailConfigured } from "@/lib/email/send";
-import { publicMediaUrl } from "@/lib/public-data";
 import { PageHeader } from "@/components/admin/PageHeader";
-import { ActionForm, SubmitButton } from "@/components/admin/ActionForm";
+import { ActionForm } from "@/components/admin/ActionForm";
 import { ConfirmAction } from "@/components/admin/ConfirmAction";
-import { MediaUpload } from "@/components/admin/MediaUpload";
 import { MfaSetup } from "@/components/admin/MfaSetup";
 import { Panel, PanelHeader } from "@/components/admin/ui";
-import { Field, Input, Switch, Textarea } from "@/components/ui/Field";
+import { Input, Switch, Textarea } from "@/components/ui/Field";
 import { buttonClass } from "@/components/ui/Button";
 import { ChevronRight } from "@/components/ui/Icons";
-import { addGalleryImage, purgeOldApplications, removeGalleryImage, saveSettings } from "@/app/admin/actions";
+import { purgeOldApplications, saveSettings } from "@/app/admin/actions";
 
 /** A labelled row: description on the left, control on the right (stacked on small screens). */
 function Row({ label, htmlFor, hint, children, inline = false }: { label: string; htmlFor?: string; hint?: ReactNode; children: ReactNode; inline?: boolean }) {
@@ -39,9 +37,9 @@ function ToggleRow({ name, label, hint, checked, disabled = false }: { name: str
 
 export default async function SettingsPage() {
   const { supabase, user } = await requireAdmin();
-  const [{ data: s }, { data: gallery }, { data: featured }] = await Promise.all([
+  const [{ data: s }, { count: galleryCount }, { data: featured }] = await Promise.all([
     supabase.from("site_settings").select("*").eq("id", 1).single(),
-    supabase.from("gallery_images").select("id, image_path, alt").order("sort_order"),
+    supabase.from("gallery_images").select("id", { count: "exact", head: true }),
     supabase.from("events").select("id, title").eq("show_on_homepage", true).eq("status", "upcoming").limit(1).maybeSingle(),
   ]);
   const emailOn = isEmailConfigured();
@@ -55,12 +53,12 @@ export default async function SettingsPage() {
           <PanelHeader id="s-general" title="General" description="Shown on the public website." />
           <div className="divide-y divide-line">
             <Row label="Contact email" htmlFor="contact_email" hint="Shown in the footer. Optional.">
-              <Input id="contact_email" name="contact_email" type="email" defaultValue={s?.contact_email ?? ""} placeholder="hello@midnightclub.ae" />
+              <Input id="contact_email" name="contact_email" type="email" defaultValue={s?.contact_email ?? ""} placeholder="hello@777carclub.ae" />
             </Row>
-            <Row label="Instagram URL" htmlFor="instagram_url" hint="Linked from the footer and the events section.">
+            <Row label="Instagram URL" htmlFor="instagram_url" hint="Linked from the footer and the events pages.">
               <Input id="instagram_url" name="instagram_url" type="url" defaultValue={s?.instagram_url ?? ""} placeholder="https://instagram.com/…" />
             </Row>
-            <Row label="About text" htmlFor="about_text" hint="Two or three sentences. Leave empty to use the default copy.">
+            <Row label="Homepage introduction" htmlFor="about_text" hint="One or two sentences, shown large on the homepage. Leave empty to use the default copy.">
               <Textarea id="about_text" name="about_text" rows={4} maxLength={600} defaultValue={s?.about_text ?? ""} />
             </Row>
           </div>
@@ -90,39 +88,14 @@ export default async function SettingsPage() {
       </ActionForm>
 
       <Panel aria-labelledby="s-content">
-        <PanelHeader id="s-content" title="Content" description="What the homepage features." />
+        <PanelHeader id="s-content" title="Content" description="Events and photography are managed in their own sections." />
         <div className="divide-y divide-line">
-          <Row label="Homepage event" inline hint={featured ? <>Featured now: <span className="text-ivory">{featured.title}</span></> : "No event is featured, so the homepage shows “Something is in the works.”"}>
-            <Link href={featured ? `/admin/events/${featured.id}` : "/admin/events"} className={buttonClass("secondary", "sm")}>{featured ? "Edit event" : "Manage events"} <ChevronRight className="size-3.5" /></Link>
+          <Row label="Events" inline hint={featured ? <>Featured first: <span className="text-ivory">{featured.title}</span></> : "Publish an event to show it on the website."}>
+            <Link href="/admin/events" className={buttonClass("secondary", "sm")}>Manage events <ChevronRight className="size-3.5" /></Link>
           </Row>
-          <div className="px-5 py-5 sm:px-6">
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <p className="text-sm font-medium">Gallery</p>
-              <p className="text-small text-mute">{gallery?.length ?? 0} of 6 photos</p>
-            </div>
-            <p className="mt-1 text-small text-mute">Until you add a photo, the homepage shows licensed mood imagery, labelled as such.</p>
-            {gallery?.length ? (
-              <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
-                {gallery.map((g) => (
-                  <li key={g.id} className="group relative overflow-hidden rounded-[var(--radius-ctl)] border border-line">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={publicMediaUrl(g.image_path)} alt={g.alt} className="aspect-[4/3] w-full object-cover" />
-                    <ActionForm action={removeGalleryImage} className="absolute right-2 top-2">
-                      <input type="hidden" name="id" value={g.id} />
-                      <button type="submit" className="rounded-[var(--radius-ctl)] bg-ink/80 px-2.5 py-1 text-xs text-ivory backdrop-blur-sm hover:bg-ink">Remove</button>
-                    </ActionForm>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-            {(gallery?.length ?? 0) < 6 && (
-              <ActionForm action={addGalleryImage} resetOnSuccess className="mt-6 space-y-5 rounded-[var(--radius-ctl)] border border-line bg-ink p-4 sm:p-5">
-                <MediaUpload folder="gallery" label="Add a photo" />
-                <Field id="alt" label="Describe the photo" required hint="For screen readers, e.g. “Two GT3s on the Jebel Jais road at dawn”."><Input id="alt" name="alt" maxLength={200} /></Field>
-                <SubmitButton label="Add to gallery" variant="secondary" />
-              </ActionForm>
-            )}
-          </div>
+          <Row label="Gallery" inline hint={`${galleryCount ?? 0} club photo${galleryCount === 1 ? "" : "s"}. Until the first one is added, the Gallery page shows labelled preview imagery.`}>
+            <Link href="/admin/gallery" className={buttonClass("secondary", "sm")}>Manage gallery <ChevronRight className="size-3.5" /></Link>
+          </Row>
         </div>
       </Panel>
 

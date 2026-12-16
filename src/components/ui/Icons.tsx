@@ -62,6 +62,7 @@ export const SettingsIcon = icon(24, 20, "size-5", <><circle cx="12" cy="12" r="
 export const LogoutIcon = icon(24, 20, "size-5", <><path d="M14 4.5H6a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h8" /><path d="M10.5 12h10M17 8.5l3.5 3.5-3.5 3.5" /></>);
 export const ExternalIcon = icon(24, 20, "size-5", <><path d="M13.5 4.5h6v6M19.5 4.5 11 13" /><path d="M17 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h5" /></>);
 export const HomeIcon = icon(16, 14, "size-3.5", <path d="M2.5 7.2 8 2.5l5.5 4.7V13a.5.5 0 0 1-.5.5h-3.2V10H6.2v3.5H3a.5.5 0 0 1-.5-.5Z" />);
+export const DashboardIcon = icon(24, 20, "size-5", <><rect x="4" y="4" width="7" height="7" rx="1" /><rect x="13" y="4" width="7" height="4.5" rx="1" /><rect x="13" y="10.5" width="7" height="9.5" rx="1" /><rect x="4" y="13" width="7" height="7" rx="1" /></>);
 export const PinIcon = icon(16, 14, "size-3.5", <><path d="M8 14s4.5-4.2 4.5-7.6a4.5 4.5 0 0 0-9 0C3.5 9.8 8 14 8 14Z" /><circle cx="8" cy="6.4" r="1.6" /></>);
 export const LockIcon = icon(16, 14, "size-3.5", <><rect x="3" y="7" width="10" height="7" rx="1" /><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" /></>);
 export const MailIcon = icon(16, 16, "size-4", <><rect x="2" y="3.5" width="12" height="9" rx="1" /><path d="m2.5 4.5 5.5 4 5.5-4" /></>);

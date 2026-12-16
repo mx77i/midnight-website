@@ -1,4 +1,4 @@
-# MIDNIGHT — Administrator guide
+# 777 Car Club — Administrator guide
 
 Everything is at **yourdomain/admin**. It works on your phone.
 

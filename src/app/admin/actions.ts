@@ -13,6 +13,8 @@ import {
 } from "@/lib/email/templates";
 import { fromDubaiLocalInput } from "@/lib/format";
 import { normalizeInstagram, normalizePhone } from "@/lib/validation";
+import { GALLERY_MAX } from "@/lib/public-data";
+import { EVENT_CATEGORIES } from "@/lib/events";
 
 export type ActionResult = { ok: boolean; message?: string; error?: string };
 
@@ -124,7 +126,7 @@ export async function deleteApplication(_prev: ActionResult | null, fd: FormData
   await ctx.supabase.storage.from("application-photos").remove([app.photo_path]);
   await audit(ctx, "application.deleted", "application", id.data, { reference: app.reference });
   revalidatePath("/admin", "layout");
-  redirect("/admin?deleted=1");
+  redirect("/admin/applications?deleted=1");
 }
 
 // ---------------------------------------------------------------------------
@@ -182,6 +184,8 @@ const eventSchema = z.object({
   description: z.string().trim().max(2000),
   image_path: z.string().refine((v) => v === "" || SAFE_MEDIA_PATH.test(v), "Invalid image."),
   status: z.enum(["upcoming", "completed", "cancelled"]),
+  category: z.union([z.literal(""), z.enum(EVENT_CATEGORIES.map((c) => c.value) as [string, ...string[]])]),
+  capacity: z.union([z.literal(""), z.coerce.number().int("Capacity must be a whole number.").min(1, "Capacity must be at least 1.").max(10000)]),
 });
 
 export async function saveEvent(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
@@ -190,7 +194,9 @@ export async function saveEvent(_prev: ActionResult | null, fd: FormData): Promi
   const parsed = eventSchema.safeParse(Object.fromEntries(fd));
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Please check the fields." };
   const v = parsed.data;
-  const showOnHomepage = fd.get("show_on_homepage") === "on";
+  const published = fd.get("published") === "on";
+  // The homepage feature only applies to a published, upcoming event: a draft can never be featured.
+  const showOnHomepage = fd.get("show_on_homepage") === "on" && published && v.status === "upcoming";
   const row = {
     title: v.title,
     starts_at: fromDubaiLocalInput(v.starts_at),
@@ -201,6 +207,9 @@ export async function saveEvent(_prev: ActionResult | null, fd: FormData): Promi
     image_path: v.image_path || null,
     status: v.status,
     show_on_homepage: showOnHomepage,
+    category: v.category || null,
+    capacity: v.capacity === "" ? null : v.capacity,
+    published,
   };
   // Only one event can feature on the homepage.
   if (showOnHomepage) {
@@ -215,8 +224,9 @@ export async function saveEvent(_prev: ActionResult | null, fd: FormData): Promi
     console.error("[saveEvent]", res.error);
     return { ok: false, error: "Event could not be saved." };
   }
-  await audit(ctx, v.id ? "event.updated" : "event.created", "event", res.data.id, { title: v.title, homepage: showOnHomepage });
+  await audit(ctx, v.id ? "event.updated" : "event.created", "event", res.data.id, { title: v.title, homepage: showOnHomepage, published });
   revalidatePath("/");
+  revalidatePath("/events");
   revalidatePath("/admin/events", "layout");
   if (!v.id) redirect(`/admin/events/${res.data.id}?created=1`);
   return { ok: true, message: "Event saved." };
@@ -233,6 +243,7 @@ export async function deleteEvent(_prev: ActionResult | null, fd: FormData): Pro
   if (ev?.image_path) await ctx.supabase.storage.from("site-media").remove([ev.image_path]);
   await audit(ctx, "event.deleted", "event", id.data, { title: ev?.title });
   revalidatePath("/");
+  revalidatePath("/events");
   redirect("/admin/events");
 }
 
@@ -288,7 +299,7 @@ export async function deletePartner(_prev: ActionResult | null, fd: FormData): P
 // ---------------------------------------------------------------------------
 const settingsSchema = z.object({
   contact_email: z.union([z.literal(""), z.email("Contact email is not valid")]),
-  instagram_url: z.union([z.literal(""), z.string().regex(/^https:\/\/(www\.)?instagram\.com\/[A-Za-z0-9._]+\/?$/, "Use a full link like https://instagram.com/midnight")]),
+  instagram_url: z.union([z.literal(""), z.string().regex(/^https:\/\/(www\.)?instagram\.com\/[A-Za-z0-9._]+\/?$/, "Use a full link like https://instagram.com/777carclub")]),
   about_text: z.string().trim().max(600, "About text must be under 600 characters."),
   admin_notification_email: z.union([z.literal(""), z.email("Notification email is not valid")]),
 });
@@ -324,13 +335,13 @@ export async function addGalleryImage(_prev: ActionResult | null, fd: FormData):
   if (!SAFE_MEDIA_PATH.test(path) || !path.startsWith("gallery/")) return { ok: false, error: "Please upload an image first." };
   if (!alt) return { ok: false, error: "Please describe the photo (used for accessibility)." };
   const { count } = await ctx.supabase.from("gallery_images").select("id", { count: "exact", head: true });
-  if ((count ?? 0) >= 6) return { ok: false, error: "The gallery holds up to 6 photos. Remove one first." };
+  if ((count ?? 0) >= GALLERY_MAX) return { ok: false, error: `The gallery holds up to ${GALLERY_MAX} photos. Remove one first.` };
   const { error } = await ctx.supabase.from("gallery_images").insert({ image_path: path, alt, sort_order: (count ?? 0) + 1 });
   if (error) return { ok: false, error: "Photo could not be added." };
   await audit(ctx, "gallery.added", "gallery", null, { path });
-  revalidatePath("/");
-  revalidatePath("/admin/settings");
-  return { ok: true, message: "Photo added to the homepage gallery." };
+  revalidatePath("/gallery");
+  revalidatePath("/admin", "layout");
+  return { ok: true, message: "Photo added to the gallery." };
 }
 
 export async function removeGalleryImage(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
@@ -343,8 +354,8 @@ export async function removeGalleryImage(_prev: ActionResult | null, fd: FormDat
   if (error) return { ok: false, error: "Photo could not be removed." };
   if (img) await ctx.supabase.storage.from("site-media").remove([img.image_path]);
   await audit(ctx, "gallery.removed", "gallery", id.data);
-  revalidatePath("/");
-  revalidatePath("/admin/settings");
+  revalidatePath("/gallery");
+  revalidatePath("/admin", "layout");
   return { ok: true, message: "Photo removed." };
 }
 

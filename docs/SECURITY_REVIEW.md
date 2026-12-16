@@ -1,4 +1,6 @@
-# Security review — MIDNIGHT — 16 Dec 2026
+# Security review — 777 Car Club (originally reviewed as MIDNIGHT, 16 Dec 2026)
+
+> 17 Dec 2026 update for the 777 rebrand: no RLS policy changed. New public surface: `public_events()` (SECURITY DEFINER, returns published events only, members-only locations as null, never private meeting details); covered by end-to-end tests. New applicant fields `other_vehicle` and `vehicle_notes` are written only by the server route with the secret key, as before.
 
 Scope: Next.js app (public site, `/api/apply*`, `/admin/*`, server actions), Supabase schema/RLS/storage (`supabase/migrations`).
 Standard: OWASP ASVS L1–L2 (personal data, photos). Jurisdiction: UAE (Federal Decree-Law 45/2021, PDPL) — legal review still open.

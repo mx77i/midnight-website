@@ -1,200 +1,157 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import type { ReactNode } from "react";
 import { requireAdmin } from "@/lib/auth";
-import { one, safeSearch, signedPhotoUrls } from "@/lib/admin-data";
-import { formatDate } from "@/lib/format";
+import { one, signedPhotoUrls } from "@/lib/admin-data";
+import { formatDate, formatEventDate } from "@/lib/format";
+import { categoryLabel } from "@/lib/events";
 import { PageHeader } from "@/components/admin/PageHeader";
 import { StatusBadge } from "@/components/admin/StatusBadge";
-import { DecisionButtons } from "@/components/admin/DecisionButtons";
-import { BikeIcon, CarIcon, ChevronRight, InboxIcon, SearchIcon } from "@/components/ui/Icons";
-import { controlClassSm } from "@/components/ui/Field";
-import { EmptyState, Panel, Segmented, Thumb } from "@/components/admin/ui";
+import { EmptyState, Panel, PanelHeader, Thumb } from "@/components/admin/ui";
+import { ButtonLink } from "@/components/ui/Button";
+import { PublishBadge } from "@/components/admin/PublishBadge";
+import { CalendarIcon, ChevronRight, InboxIcon, PlusIcon } from "@/components/ui/Icons";
 
-const STATUSES = ["pending", "info_requested", "approved", "rejected"] as const;
-const PAGE_SIZE = 30;
-
-export default async function ApplicationsPage({ searchParams }: PageProps<"/admin">) {
+/** Overview: real counts from Supabase, the applications waiting for a decision and the next events. */
+export default async function DashboardPage({ searchParams }: PageProps<"/admin">) {
+  // Older links (emails, bookmarks) pointed the applications list at /admin?status=…
   const sp = await searchParams;
-  const status = STATUSES.find((s) => s === one(sp.status)) ?? null;
-  const type = ["car", "motorcycle"].includes(one(sp.type) ?? "") ? one(sp.type)! : null;
-  const q = safeSearch(one(sp.q));
-  const page = Math.max(1, Number(one(sp.page)) || 1);
-  const { supabase } = await requireAdmin();
-
-  const countFor = (s: string) =>
-    supabase.from("applications").select("id", { count: "exact", head: true }).eq("status", s).then((r) => r.count ?? 0);
-  let query = supabase
-    .from("applications")
-    .select("id, full_name, instagram, vehicle_type, manufacturer, model, model_year, model_not_listed, photo_path, submitted_at, status", { count: "exact" })
-    .order("submitted_at", { ascending: false })
-    .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
-  if (status) query = query.eq("status", status);
-  if (type) query = query.eq("vehicle_type", type);
-  if (q) query = query.or(["full_name", "instagram", "manufacturer", "model"].map((c) => `${c}.ilike."*${q}*"`).join(","));
-
-  const [pending, info, approved, rejected, list] = await Promise.all([
-    countFor("pending"), countFor("info_requested"), countFor("approved"), countFor("rejected"), query,
-  ]);
-  const rows = list.data ?? [];
-  const total = list.count ?? 0;
-  const photos = await signedPhotoUrls(supabase, rows.map((r) => r.photo_path));
-
-  const href = (patch: Record<string, string | null>) => {
+  if (["status", "q", "page", "type"].some((k) => one(sp[k]))) {
     const p = new URLSearchParams();
-    const merged = { status, type, q: q || null, ...patch };
-    for (const [k, v] of Object.entries(merged)) if (v) p.set(k, v);
-    const s = p.toString();
-    return s ? `/admin?${s}` : "/admin";
-  };
-  const tabs = [
-    { key: null, label: "All", count: pending + info + approved + rejected },
-    { key: "pending", label: "Pending", count: pending },
-    { key: "info_requested", label: "Info requested", count: info },
-    { key: "approved", label: "Approved", count: approved },
-    { key: "rejected", label: "Rejected", count: rejected },
-  ];
+    for (const k of ["status", "q", "page"]) { const v = one(sp[k]); if (v) p.set(k, v); }
+    redirect(`/admin/applications${p.size ? `?${p}` : ""}`);
+  }
 
-  const filtered = Boolean(q || status || type);
-  const stats = [
-    { key: "pending", label: "Pending", value: pending + info, hint: info ? `${info} awaiting information` : "Awaiting your review", testid: "count-pending" },
-    { key: "approved", label: "Approved", value: approved, hint: "Added to Members", testid: "count-approved" },
-    { key: "rejected", label: "Rejected", value: rejected, hint: "Kept on file", testid: "count-rejected" },
-  ] as const;
+  const { supabase } = await requireAdmin();
+  const count = (q: PromiseLike<{ count: number | null }>) => Promise.resolve(q).then((r) => r.count ?? 0);
+  const nowIso = new Date().toISOString();
+
+  const [pending, info, rejected, flagged, members, drafts, galleryCount, recent, upcoming] = await Promise.all([
+    count(supabase.from("applications").select("id", { count: "exact", head: true }).eq("status", "pending")),
+    count(supabase.from("applications").select("id", { count: "exact", head: true }).eq("status", "info_requested")),
+    count(supabase.from("applications").select("id", { count: "exact", head: true }).eq("status", "rejected")),
+    count(supabase.from("applications").select("id", { count: "exact", head: true }).in("status", ["pending", "info_requested"]).eq("model_not_listed", true)),
+    count(supabase.from("members").select("id", { count: "exact", head: true }).eq("status", "active")),
+    count(supabase.from("events").select("id", { count: "exact", head: true }).eq("published", false).eq("status", "upcoming")),
+    count(supabase.from("gallery_images").select("id", { count: "exact", head: true })),
+    supabase.from("applications")
+      .select("id, full_name, instagram, manufacturer, model, model_year, model_not_listed, photo_path, submitted_at, status")
+      .in("status", ["pending", "info_requested"]).order("submitted_at", { ascending: true }).limit(6),
+    supabase.from("events")
+      .select("id, title, starts_at, category, published, status")
+      .eq("status", "upcoming").or(`starts_at.gte.${nowIso},starts_at.is.null`)
+      .order("starts_at", { ascending: true, nullsFirst: false }).limit(4),
+  ]);
+  const queue = recent.data ?? [];
+  const events = upcoming.data ?? [];
+  const photos = await signedPhotoUrls(supabase, queue.map((r) => r.photo_path));
+  const publishedUpcoming = events.filter((e) => e.published).length;
 
   return (
     <div className="space-y-8">
-      <PageHeader title="Applications" description="Review membership applications, decide, and keep private notes." />
+      <PageHeader title="Dashboard" description="What needs your attention, from live club data." />
 
-      <div className="grid grid-cols-3 gap-2 sm:gap-3">
-        {stats.map((c) => {
-          const active = status === c.key;
-          return (
-            <Link key={c.key} href={href({ status: active ? null : c.key, page: null })} aria-current={active ? "page" : undefined}
-              className={`group rounded-[var(--radius-panel)] border p-3.5 transition-colors duration-150 sm:p-5 ${active ? "border-ivory/40 bg-ink-3" : "border-line bg-ink-2 hover:border-line-strong hover:bg-ink-3"}`}>
-              <dl>
-              <dt className="flex items-center justify-between gap-2 text-small font-medium text-mute">
-                <span className="flex items-center gap-2"><StatusBadgeDot status={c.key} />{c.label}</span>
-                <ChevronRight className="hidden size-4 text-faint transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-ivory sm:block" />
-              </dt>
-              <dd className="title mt-3 text-[1.875rem] tabular-nums leading-none sm:mt-4 sm:text-[2.5rem]" data-testid={c.testid}>{c.value}</dd>
-              <dd className="mt-2 hidden text-small text-mute sm:block">{c.hint}</dd>
-              </dl>
-            </Link>
-          );
-        })}
+      <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
+        <Stat href="/admin/applications?status=pending" label="Pending applications" value={pending} hint={info ? `+ ${info} awaiting information` : "Awaiting your review"} accent testid="count-pending" />
+        <Stat href="/admin/members" label="Active members" value={members} hint="Approved and active" testid="count-members" />
+        <Stat href="/admin/applications?status=rejected" label="Rejected" value={rejected} hint="Kept on file" testid="count-rejected" />
+        <Stat href="/admin/events" label="Upcoming events" value={publishedUpcoming} hint={drafts ? `${drafts} draft${drafts === 1 ? "" : "s"} not published` : "Published on the website"} testid="count-events" />
       </div>
 
-      <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
-        <Segmented label="Filter by status" items={tabs.map((t) => ({ href: href({ status: t.key, page: null }), label: t.label, count: t.count, active: status === t.key }))} />
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <Segmented label="Filter by vehicle type" items={[{ k: null, l: "All vehicles" }, { k: "car", l: "Cars" }, { k: "motorcycle", l: "Motorcycles" }].map((o) => ({ href: href({ type: o.k, page: null }), label: o.l, active: type === o.k }))} />
-          <form action="/admin" method="get" role="search" className="relative sm:w-72">
-            {status && <input type="hidden" name="status" value={status} />}
-            {type && <input type="hidden" name="type" value={type} />}
-            <label htmlFor="q" className="sr-only">Search applicants</label>
-            <SearchIcon className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-faint" />
-            <input id="q" name="q" type="search" defaultValue={q} placeholder="Search name, Instagram, vehicle" className={`${controlClassSm} pl-9`} />
-          </form>
-        </div>
-      </div>
-
-      <Panel as="div" className="overflow-hidden">
-        {list.error ? (
-          <p role="alert" className="px-6 py-10 text-danger">Applications could not be loaded. Please refresh.</p>
-        ) : rows.length === 0 ? (
-          <EmptyState
-            icon={filtered ? <SearchIcon className="size-[18px]" /> : <InboxIcon className="size-[18px]" />}
-            title={filtered ? "No applications match these filters." : "No applications yet."}
-            body={filtered ? <Link href="/admin" className="underline underline-offset-4 hover:text-ivory">Clear filters</Link> : "New applications appear here as soon as they are submitted from the website."}
-          />
-        ) : (
-          <>
-            {/* Desktop table */}
-            <table className="hidden w-full text-left text-sm lg:table">
-              <thead>
-                <tr className="border-b border-line text-small font-medium text-mute">
-                  <th scope="col" className="py-3.5 pl-6 pr-4 font-medium">Applicant</th>
-                  <th scope="col" className="py-3 pr-4 font-medium">Vehicle</th>
-                  <th scope="col" className="py-3 pr-4 font-medium">Submitted</th>
-                  <th scope="col" className="py-3 pr-4 font-medium">Status</th>
-                  <th scope="col" className="py-3.5 pr-6 text-right font-medium"><span className="sr-only">Actions</span></th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line">
-                {rows.map((r) => (
-                  <tr key={r.id} className="group align-middle transition-colors duration-150 hover:bg-ink-3">
-                    <td className="py-4 pl-6 pr-4">
-                      <Link href={`/admin/applications/${r.id}`} className="flex items-center gap-4">
-                        <Thumb src={photos.get(r.photo_path) ?? null} className="h-14 w-[5.25rem]" />
-                        <span className="min-w-0">
-                          <span className="block truncate text-body font-medium text-ivory group-hover:underline group-hover:decoration-line-strong group-hover:underline-offset-4">{r.full_name}</span>
-                          <span className="mt-0.5 block truncate text-sm text-mute">@{r.instagram}</span>
-                        </span>
-                      </Link>
-                    </td>
-                    <td className="py-4 pr-4">
-                      <span className="flex items-center gap-2 text-ivory">
-                        {r.vehicle_type === "motorcycle" ? <BikeIcon className="size-4 text-faint" /> : <CarIcon className="size-4 text-faint" />}
-                        {r.manufacturer} {r.model}
-                      </span>
-                      <span className="mt-0.5 block pl-6 text-sm text-mute">{r.model_year}{r.model_not_listed && <> · <span className="text-ivory-dim">Not in catalogue</span></>}</span>
-                    </td>
-                    <td className="whitespace-nowrap py-4 pr-4 tabular-nums text-ivory-dim">{formatDate(r.submitted_at)}</td>
-                    <td className="py-4 pr-4"><StatusBadge status={r.status} /></td>
-                    <td className="py-4 pr-6">
-                      <div className="flex justify-end gap-2">
-                        <DecisionButtons id={r.id} name={r.full_name} status={r.status} compact />
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-
-            {/* Mobile and tablet list */}
-            <ul className="divide-y divide-line lg:hidden">
-              {rows.map((r) => (
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:items-start">
+        <Panel aria-labelledby="h-queue" className="overflow-hidden">
+          <PanelHeader id="h-queue" title="Waiting for a decision"
+            description={flagged ? (
+              <>Oldest first. <Link href="/admin/applications?review=1" className="text-gold underline-offset-4 hover:underline">{flagged} {flagged === 1 ? "vehicle needs" : "vehicles need"} manual review</Link></>
+            ) : "Oldest first."}
+            action={<Link href="/admin/applications?status=pending" className="inline-flex items-center gap-1 text-sm text-mute hover:text-ivory">All applications <ChevronRight className="size-4" /></Link>} />
+          {recent.error ? (
+            <p role="alert" className="px-6 py-10 text-danger">Applications could not be loaded. Please refresh.</p>
+          ) : queue.length === 0 ? (
+            <EmptyState icon={<InboxIcon className="size-[18px]" />} title="You're up to date." body="New applications appear here as soon as they are submitted." />
+          ) : (
+            <ul className="divide-y divide-line">
+              {queue.map((r) => (
                 <li key={r.id}>
-                  <Link href={`/admin/applications/${r.id}`} className="flex gap-4 p-4 transition-colors active:bg-ink-3">
-                    <Thumb src={photos.get(r.photo_path) ?? null} className="h-16 w-20 sm:h-20 sm:w-28" />
+                  <Link href={`/admin/applications/${r.id}`} className="group flex items-center gap-4 px-5 py-3.5 transition-colors hover:bg-ink-3 sm:px-6">
+                    <Thumb src={photos.get(r.photo_path) ?? null} className="h-12 w-[4.5rem]" />
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate font-medium">{r.full_name}</span>
-                      <span className="mt-0.5 block truncate text-sm text-mute">@{r.instagram}</span>
-                      <span className="mt-1.5 block truncate text-sm text-ivory-dim">{r.model_year} {r.manufacturer} {r.model}</span>
-                      <span className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
-                        <StatusBadge status={r.status} />
-                        <span className="text-small text-mute">{formatDate(r.submitted_at)}{r.model_not_listed && " · Not in catalogue"}</span>
+                      <span className="block truncate font-medium text-ivory">{r.full_name}</span>
+                      <span className="mt-0.5 block truncate text-sm text-mute">
+                        {r.model_year} {r.manufacturer} {r.model}{r.model_not_listed && <span className="text-gold"> · needs vehicle review</span>}
                       </span>
                     </span>
+                    <span className="hidden shrink-0 flex-col items-end gap-1 sm:flex">
+                      <StatusBadge status={r.status} />
+                      <span className="text-small tabular-nums text-faint">{formatDate(r.submitted_at)}</span>
+                    </span>
+                    <ChevronRight className="size-4 shrink-0 text-faint group-hover:text-ivory" />
                   </Link>
-                  {(r.status === "pending" || r.status === "info_requested") && (
-                    <div className="grid grid-cols-2 gap-2 px-4 pb-4">
-                      <DecisionButtons id={r.id} name={r.full_name} status={r.status} compact fullWidth />
-                    </div>
-                  )}
                 </li>
               ))}
             </ul>
+          )}
+        </Panel>
 
-            <div className="flex items-center justify-between gap-4 border-t border-line px-5 py-3 text-small text-mute">
-              <span>
-                {total > PAGE_SIZE ? <>Page {page} of {Math.ceil(total / PAGE_SIZE)} · </> : null}
-                {total} application{total === 1 ? "" : "s"}
-              </span>
-              {total > PAGE_SIZE && (
-                <nav aria-label="Pagination" className="flex gap-2">
-                  {page > 1 && <Link className="rounded-[var(--radius-ctl)] border border-line px-3 py-1.5 hover:border-line-strong hover:text-ivory" href={href({ page: String(page - 1) })}>Previous</Link>}
-                  {page * PAGE_SIZE < total && <Link className="rounded-[var(--radius-ctl)] border border-line px-3 py-1.5 hover:border-line-strong hover:text-ivory" href={href({ page: String(page + 1) })}>Next</Link>}
-                </nav>
-              )}
-            </div>
-          </>
-        )}
-      </Panel>
+        <div className="space-y-6">
+          <Panel aria-labelledby="h-events" className="overflow-hidden">
+            <PanelHeader id="h-events" title="Next events"
+              action={<ButtonLink href="/admin/events/new" variant="secondary" size="sm"><PlusIcon /> New event</ButtonLink>} />
+            {events.length === 0 ? (
+              <EmptyState icon={<CalendarIcon className="size-[18px]" />} title="Nothing scheduled." body="The website shows “The next drive is coming.” until you publish an event." />
+            ) : (
+              <ul className="divide-y divide-line">
+                {events.map((e) => {
+                  const when = e.starts_at ? formatEventDate(e.starts_at) : null;
+                  return (
+                    <li key={e.id}>
+                      <Link href={`/admin/events/${e.id}`} className="flex items-center justify-between gap-4 px-5 py-3.5 hover:bg-ink-3 sm:px-6">
+                        <span className="min-w-0">
+                          <span className="block truncate font-medium">{e.title}</span>
+                          <span className="mt-0.5 block text-sm text-mute">{when ? when.date : "Date to be announced"}{categoryLabel(e.category) ? ` · ${categoryLabel(e.category)}` : ""}</span>
+                        </span>
+                        <PublishBadge published={e.published} />
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </Panel>
+
+          <Panel aria-labelledby="h-site">
+            <PanelHeader id="h-site" title="Website content" />
+            <dl className="divide-y divide-line text-sm">
+              <Row k="Gallery" v={galleryCount ? `${galleryCount} club photo${galleryCount === 1 ? "" : "s"}` : "Showing preview imagery"} href="/admin/gallery" />
+              <Row k="Event drafts" v={drafts ? `${drafts} not published` : "None"} href="/admin/events" />
+            </dl>
+          </Panel>
+        </div>
+      </div>
     </div>
   );
 }
 
-function StatusBadgeDot({ status }: { status: "pending" | "approved" | "rejected" }) {
-  const cls = status === "approved" ? "bg-ivory" : status === "pending" ? "border border-ivory" : "border border-faint bg-transparent";
-  return <span aria-hidden="true" className={`size-2 rounded-full ${cls}`} />;
+function Stat({ href, label, value, hint, accent = false, testid }: { href: string; label: string; value: number; hint: string; accent?: boolean; testid?: string }) {
+  return (
+    <Link href={href} className="group rounded-[var(--radius-panel)] border border-line bg-ink-2 p-4 transition-colors duration-150 hover:border-line-strong hover:bg-ink-3 sm:p-5">
+      <dl>
+        <dt className="flex items-center justify-between gap-2 text-small font-medium text-mute">
+          <span className="flex items-center gap-2">{accent && <span aria-hidden="true" className="size-1.5 rounded-full bg-gold" />}{label}</span>
+          <ChevronRight className="hidden size-4 text-faint transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-ivory sm:block" />
+        </dt>
+        <dd className="title mt-3 text-[1.875rem] tabular-nums leading-none sm:mt-4 sm:text-[2.5rem]" data-testid={testid}>{value}</dd>
+        <dd className="mt-2 text-small text-mute">{hint}</dd>
+      </dl>
+    </Link>
+  );
+}
+
+function Row({ k, v, href }: { k: string; v: ReactNode; href: string }) {
+  return (
+    <div className="flex items-center justify-between gap-4 px-5 py-3.5 sm:px-6">
+      <dt className="text-mute">{k}</dt>
+      <dd><Link href={href} className="inline-flex items-center gap-1 text-ivory hover:underline hover:underline-offset-4">{v} <ChevronRight className="size-3.5 text-faint" /></Link></dd>
+    </div>
+  );
 }

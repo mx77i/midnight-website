@@ -18,8 +18,8 @@ const sizes: Record<Size, string> = {
   md: "h-11 px-5 text-sm gap-2.5",
   lg: "h-14 px-7 text-sm gap-3",
 };
-/** Brand buttons (public site): expanded, uppercase, tracked. Admin buttons: sentence case. */
-const brand = "uppercase tracking-[0.1em] [font-stretch:112%] text-small";
+/** Brand buttons (public site): small tracked capitals, the only uppercase on the site. Admin buttons: sentence case. */
+const brand = "uppercase tracking-[0.1em] text-small";
 
 export function buttonClass(variant: Variant = "primary", size: Size = "md", extra = "", isBrand = false) {
   return [
