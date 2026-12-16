@@ -1,0 +1,158 @@
+import { NextResponse, after, type NextRequest } from "next/server";
+import { createServiceClient } from "@/lib/supabase/service";
+import { applicationSchema, fieldErrors, resolveVehicle, MAX_PHOTO_BYTES } from "@/lib/validation";
+import { sniffImage } from "@/lib/files";
+import { generateReference } from "@/lib/reference";
+import { clientHash, consumeRateLimit } from "@/lib/ratelimit";
+import { sendEmail } from "@/lib/email/send";
+import { adminNewApplicationEmail, applicationReceivedEmail } from "@/lib/email/templates";
+
+const MIN_FILL_MS = 3000;
+const BUCKET = "application-photos";
+
+export async function POST(request: NextRequest) {
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid request." }, { status: 400 });
+  }
+
+  const parsed = applicationSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: "Please check the highlighted fields.", fields: fieldErrors(parsed.error) },
+      { status: 422 },
+    );
+  }
+  const input = parsed.data;
+
+  // Anti-spam: bots fill hidden fields and submit instantly.
+  if (input.website || Date.now() - input.startedAt < MIN_FILL_MS) {
+    return NextResponse.json({ error: "Please take a moment to review your application and try again." }, { status: 400 });
+  }
+
+  let db;
+  try {
+    db = createServiceClient();
+  } catch (e) {
+    console.error("[apply]", e);
+    return NextResponse.json({ error: "Applications are temporarily unavailable." }, { status: 503 });
+  }
+
+  try {
+    // Duplicate submission (double click, retry after timeout): return the original result.
+    const { data: existing } = await db
+      .from("applications")
+      .select("reference")
+      .eq("submission_key", input.submissionKey)
+      .maybeSingle();
+    if (existing) return NextResponse.json({ reference: existing.reference, duplicate: true });
+
+    const { data: settings } = await db.from("site_settings").select("*").eq("id", 1).single();
+    if (settings && !settings.applications_open) {
+      return NextResponse.json({ error: "Applications are currently closed." }, { status: 403 });
+    }
+
+    if (!(await consumeRateLimit(db, clientHash(request.headers), "application"))) {
+      return NextResponse.json({ error: "Too many applications from this connection. Please try again later." }, { status: 429 });
+    }
+
+    // Verify the uploaded photo server-side: it must exist, be ≤ 10 MB and really be an image.
+    const { data: file, error: dlError } = await db.storage.from(BUCKET).download(input.photoPath);
+    if (dlError || !file) {
+      return NextResponse.json({ error: "Your photo upload was not found. Please upload it again.", fields: { photo: "Please upload the photo again." } }, { status: 422 });
+    }
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const sniffed = sniffImage(bytes.subarray(0, 32));
+    const expectedExt = input.photoPath.split(".").pop();
+    const extOk =
+      (sniffed === "image/jpeg" && expectedExt === "jpg") ||
+      (sniffed === "image/png" && expectedExt === "png") ||
+      (sniffed === "image/heic" && expectedExt === "heic");
+    if (bytes.byteLength > MAX_PHOTO_BYTES || !extOk) {
+      await db.storage.from(BUCKET).remove([input.photoPath]);
+      return NextResponse.json(
+        { error: "That file is not a supported image.", fields: { photo: "Please upload a JPG, PNG or HEIC photo under 10 MB." } },
+        { status: 422 },
+      );
+    }
+
+    const vehicle = resolveVehicle(input);
+    const now = new Date().toISOString();
+    let reference = "";
+    let applicationId = "";
+    for (let attempt = 0; attempt < 4; attempt++) {
+      reference = generateReference();
+      const { data, error } = await db
+        .from("applications")
+        .insert({
+          reference,
+          submission_key: input.submissionKey,
+          full_name: input.fullName,
+          instagram: input.instagram,
+          email: input.email,
+          whatsapp: input.whatsapp,
+          vehicle_type: input.vehicleType,
+          manufacturer: vehicle.manufacturer,
+          model: vehicle.model,
+          model_not_listed: vehicle.notListed,
+          model_year: input.modelYear,
+          photo_path: input.photoPath,
+          modifications: input.modifications ?? null,
+          referral_source: input.referralSource ?? null,
+          rules_accepted_at: now,
+          privacy_accepted_at: now,
+          marketing_opt_in: input.marketingOptIn,
+        })
+        .select("id")
+        .single();
+      if (!error && data) {
+        applicationId = data.id;
+        break;
+      }
+      if (error?.code === "23505") {
+        if (error.message.includes("one_open_per_email")) {
+          return NextResponse.json(
+            { error: "An application with this email address is already under review. We will be in touch.", fields: { email: "This email already has an application under review." } },
+            { status: 409 },
+          );
+        }
+        if (error.message.includes("submission_key")) {
+          const { data: again } = await db.from("applications").select("reference").eq("submission_key", input.submissionKey).single();
+          return NextResponse.json({ reference: again?.reference, duplicate: true });
+        }
+        continue; // reference collision: try a new one
+      }
+      throw error;
+    }
+    if (!applicationId) throw new Error("could not allocate reference");
+
+    // Notifications run after the response is sent. Failures are logged, never shown as sent.
+    after(async () => {
+      if (settings?.email_applicants !== false) {
+        const r = await sendEmail(input.email, applicationReceivedEmail({ fullName: input.fullName, reference }));
+        if (r.status !== "sent") console.info("[apply] applicant email:", r.status);
+      }
+      if (settings?.notify_admin_on_application && settings.admin_notification_email) {
+        const r = await sendEmail(
+          settings.admin_notification_email,
+          adminNewApplicationEmail({
+            fullName: input.fullName,
+            instagram: input.instagram,
+            vehicle: `${input.modelYear} ${vehicle.manufacturer} ${vehicle.model}`,
+            reference,
+            notListed: vehicle.notListed,
+            applicationId,
+          }),
+        );
+        if (r.status !== "sent") console.info("[apply] admin email:", r.status);
+      }
+    });
+
+    return NextResponse.json({ reference });
+  } catch (e) {
+    console.error("[apply]", e);
+    return NextResponse.json({ error: "Something went wrong on our side. Your answers are still here — please try again." }, { status: 500 });
+  }
+}
