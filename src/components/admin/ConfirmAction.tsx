@@ -23,12 +23,14 @@ export function ConfirmAction({
   confirmVariant = "primary",
   textarea,
   className = "",
+  icon,
 }: {
   action: Action;
   hidden: Record<string, string>;
   trigger: ReactNode;
   triggerVariant?: "primary" | "secondary" | "danger" | "ghost";
   triggerSize?: "sm" | "md";
+  icon?: ReactNode;
   title: string;
   body?: ReactNode;
   confirmLabel: string;
@@ -49,23 +51,25 @@ export function ConfirmAction({
     <>
       <Button type="button" variant={triggerVariant} size={triggerSize} className={className}
         onClick={() => { setOpen(true); dialog.current?.showModal(); }}>
+        {icon}
         {trigger}
       </Button>
-      <dialog ref={dialog} aria-labelledby={titleId} onClose={() => setOpen(false)}
-        className="m-auto w-[min(32rem,calc(100vw-2rem))] border border-line bg-ink-2 p-0 text-ivory">
+      <dialog ref={dialog} data-kind="modal" aria-labelledby={titleId} onClose={() => setOpen(false)}
+        onClick={(e) => { if (e.target === dialog.current) dialog.current?.close(); }}
+        className="m-auto w-[min(30rem,calc(100vw-2rem))] max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-[var(--radius-panel)] border border-line-strong bg-ink-2 p-0 text-ivory shadow-[0_24px_80px_rgb(0_0_0_/_0.6)]">
         {open && (
-          <form action={formAction} className="p-6 sm:p-8">
+          <form action={formAction} className="p-6 sm:p-7">
             {Object.entries(hidden).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
-            <h2 id={titleId} className="text-sm font-medium uppercase tracking-[0.18em]">{title}</h2>
-            {body && <div className="mt-4 text-sm leading-relaxed text-mute">{body}</div>}
+            <h2 id={titleId} className="title text-[1.25rem]">{title}</h2>
+            {body && <div className="mt-3 text-body leading-relaxed text-mute">{body}</div>}
             {textarea && (
               <label className="mt-6 block">
-                <span className="label-caps mb-2.5 block">{textarea.label}</span>
+                <span className="mb-2 block text-sm font-medium">{textarea.label}</span>
                 <Textarea name={textarea.name} rows={4} required={textarea.required} placeholder={textarea.placeholder} maxLength={2000} />
               </label>
             )}
             <ActionMessage state={state && !state.ok ? state : null} className="mt-4" />
-            <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+            <div className="mt-7 flex flex-col-reverse gap-2 border-t border-line pt-5 sm:flex-row sm:justify-end">
               <Button type="button" variant="ghost" onClick={() => dialog.current?.close()}>Cancel</Button>
               <SubmitButton label={confirmLabel} pendingLabel="Working…" variant={confirmVariant} />
             </div>

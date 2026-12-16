@@ -15,7 +15,7 @@ if (!/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?/.test(url)) {
   process.exit(1);
 }
 const db = createClient(url, process.env.SUPABASE_SECRET_KEY, { auth: { persistSession: false } });
-const photo = readFileSync(new URL("../public/images/preview/g-porsche.jpg", import.meta.url));
+const photo = readFileSync(new URL("../tests/e2e/fixtures/car.jpg", import.meta.url));
 
 const people = [
   ["Sample Applicant One", "sample.one", "car", "Porsche", "911 GT3", 2023, false],

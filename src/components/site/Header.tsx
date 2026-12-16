@@ -6,13 +6,13 @@ import { Logo } from "@/components/Logo";
 import { CloseIcon, MenuIcon } from "@/components/ui/Icons";
 
 const NAV = [
-  { href: "/", label: "Home", match: "/" },
   { href: "/#about", label: "About" },
+  { href: "/#drives", label: "Club" },
   { href: "/#events", label: "Events" },
-  { href: "/apply", label: "Apply", match: "/apply" },
+  { href: "/#gallery", label: "Gallery" },
 ];
 
-export function Header({ solid = false }: { solid?: boolean }) {
+export function Header({ solid = false, overlay = false }: { solid?: boolean; overlay?: boolean }) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
@@ -43,45 +43,46 @@ export function Header({ solid = false }: { solid?: boolean }) {
   }, [open]);
 
   const opaque = solid || scrolled || open;
+  const onApply = pathname === "/apply";
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-40 transition-[background-color,border-color] duration-500 ${
-        opaque ? "border-b border-line/70 bg-ink/92 backdrop-blur-sm" : "border-b border-transparent bg-transparent"
+      className={`${overlay ? "absolute" : "fixed"} inset-x-0 top-0 z-40 transition-[background-color,border-color,backdrop-filter] duration-500 ${
+        opaque && !overlay ? "border-b border-line/60 bg-ink/85 backdrop-blur-md" : "border-b border-transparent bg-transparent"
       }`}
     >
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:bg-ivory focus:px-4 focus:py-2 focus:text-ink">
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-[var(--radius-ctl)] focus:bg-ivory focus:px-4 focus:py-2 focus:text-ink">
         Skip to content
       </a>
-      <div className="mx-auto flex h-18 max-w-[90rem] items-center justify-between px-5 sm:h-20 sm:px-8 lg:px-12">
+      <div className="mx-auto flex h-16 max-w-[96rem] items-center justify-between px-5 sm:h-20 sm:px-8 lg:px-12">
         <Link href="/" aria-label="MIDNIGHT Automotive Club — home" className="-m-2 p-2" onClick={() => setOpen(false)}>
           <Logo priority />
         </Link>
 
-        <nav aria-label="Main" className="hidden md:block">
-          <ul className="flex items-center gap-10">
-            {NAV.map((item) => {
-              const active = item.match ? pathname === item.match : false;
-              return (
+        <div className="hidden items-center gap-10 md:flex">
+          <nav aria-label="Main">
+            <ul className="flex items-center gap-8">
+              {NAV.map((item) => (
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    aria-current={active ? "page" : undefined}
-                    className="group relative py-2 text-xs font-medium uppercase tracking-[0.2em] text-ivory/85 transition-colors hover:text-ivory aria-[current=page]:text-ivory"
+                    className="group relative py-2 text-[0.75rem] font-medium uppercase tracking-[0.12em] text-ivory/75 transition-colors [font-stretch:112%] hover:text-ivory"
                   >
                     {item.label}
-                    <span
-                      aria-hidden="true"
-                      className={`absolute inset-x-0 -bottom-0.5 h-px origin-left bg-ivory transition-transform duration-500 ease-out ${
-                        active ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"
-                      }`}
-                    />
+                    <span aria-hidden="true" className="absolute inset-x-0 bottom-0.5 h-px origin-left scale-x-0 bg-ivory transition-transform duration-300 ease-out group-hover:scale-x-100" />
                   </Link>
                 </li>
-              );
-            })}
-          </ul>
-        </nav>
+              ))}
+            </ul>
+          </nav>
+          <Link
+            href="/apply"
+            aria-current={onApply ? "page" : undefined}
+            className="inline-flex h-9 items-center rounded-[var(--radius-ctl)] border border-ivory/35 px-4 text-[0.75rem] font-medium uppercase tracking-[0.12em] text-ivory transition-colors [font-stretch:112%] hover:border-ivory hover:bg-ivory hover:text-ink aria-[current=page]:border-ivory"
+          >
+            Apply
+          </Link>
+        </div>
 
         <button
           ref={menuButton}
@@ -96,22 +97,18 @@ export function Header({ solid = false }: { solid?: boolean }) {
         </button>
       </div>
 
-      <div
-        id="mobile-menu"
-        hidden={!open}
-        className="h-[calc(100dvh-4.5rem)] border-t border-line bg-ink md:hidden"
-      >
-        <nav aria-label="Mobile" className="flex h-full flex-col justify-between px-5 pb-10 pt-6">
-          <ul className="divide-y divide-line border-b border-line">
-            {NAV.map((item) => (
-              <li key={item.href}>
+      <div id="mobile-menu" hidden={!open} className="h-[calc(100dvh-4rem)] border-t border-line bg-ink md:hidden">
+        <nav aria-label="Mobile" className="flex h-full flex-col justify-between px-5 pb-10 pt-4">
+          <ul className="border-b border-line">
+            {[...NAV, { href: "/apply", label: "Apply" }].map((item, i) => (
+              <li key={item.href} className="border-t border-line first:border-t-0">
                 <Link
                   href={item.href}
                   onClick={() => setOpen(false)}
-                  className="flex items-center justify-between py-5 text-lg uppercase tracking-[0.18em]"
+                  className="flex items-baseline gap-5 py-5"
                 >
-                  {item.label}
-                  <span aria-hidden="true" className="text-mute">→</span>
+                  <span aria-hidden="true" className="w-6 text-xs tabular-nums text-faint">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="display text-[1.75rem]">{item.label}</span>
                 </Link>
               </li>
             ))}

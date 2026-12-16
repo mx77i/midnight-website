@@ -1,17 +1,30 @@
 @import "tailwindcss";
 
 /* ------------------------------------------------------------------
-   MIDNIGHT design tokens
+   MIDNIGHT design tokens (V2)
+   One family (Archivo, variable width) used at two widths:
+   expanded for display type, normal for reading and UI.
    ------------------------------------------------------------------ */
 @theme {
   --color-ink: #08090b;          /* primary background */
-  --color-ink-2: #111215;        /* secondary background */
-  --color-ink-3: #17191c;        /* elevated surfaces */
+  --color-ink-2: #111215;        /* secondary surface */
+  --color-ink-3: #17191c;        /* raised surface */
+  --color-ink-4: #1d1f23;        /* hover on raised surface */
   --color-ivory: #f4f0e9;        /* primary type */
+  --color-ivory-dim: #d9d5ce;    /* strong secondary type */
   --color-mute: #a1a3a7;         /* secondary type */
   --color-faint: #8a8c91;        /* tertiary type, ≥5.2:1 on all surfaces */
   --color-line: #292b2f;         /* subtle borders */
   --color-line-strong: #3a3d42;
+  --color-line-hover: #55585e;   /* border on hover over raised surfaces */
+  --color-ivory-hover: #e4dfd6;  /* primary button hover */
+  --color-ivory-press: #d9d5ce;  /* primary button pressed */
+
+  /* Type scale steps used across UI (13px / 15px) */
+  --text-small: 0.8125rem;
+  --text-small--line-height: 1.45;
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.55;
 
   /* Restrained grayscale status scale */
   --color-status-pending: #d9d5ce;
@@ -22,13 +35,13 @@
   /* Only used for validation errors, desaturated so it sits in the palette. */
   --color-danger: #d9a19a;
 
-  --font-sans: var(--font-host), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 
-  --tracking-label: 0.16em;
-  --tracking-display: 0.14em;
-  --tracking-wide: 0.22em;
+  --radius-ctl: 0.25rem;   /* buttons, inputs, chips */
+  --radius-panel: 0.5rem;  /* admin panels, dialogs */
 
   --ease-out-soft: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-out-quick: cubic-bezier(0.2, 0.8, 0.2, 1);
 
   --breakpoint-xs: 24rem;
 }
@@ -44,7 +57,7 @@
   }
   body {
     font-family: var(--font-sans);
-    font-feature-settings: "ss01", "cv11";
+    font-stretch: 100%;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -54,88 +67,173 @@
     color: var(--color-ink);
   }
   :focus-visible {
-    outline: 1px solid var(--color-ivory);
+    outline: 1.5px solid var(--color-ivory);
     outline-offset: 3px;
   }
   input, select, textarea, button {
     font: inherit;
+    font-stretch: inherit;
   }
 }
 
 /* Typographic primitives ------------------------------------------- */
+
+/* Expanded display face: the brand voice. Used for headlines only. */
+@utility display {
+  font-stretch: 125%;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: -0.012em;
+  line-height: 0.94;
+  text-wrap: balance;
+}
+/* Slightly expanded, for UI titles (admin page titles, card titles). */
+@utility title {
+  font-stretch: 112%;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+}
+/* Small metadata: used sparingly, only where it labels real information. */
+@utility meta {
+  font-stretch: 112%;
+  font-size: 0.75rem;
+  line-height: 1.2;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  font-weight: 500;
+  color: var(--color-mute);
+}
+/* Kept for legacy pages (privacy/rules). */
 @utility eyebrow {
-  font-size: 0.6875rem;
-  line-height: 1;
-  letter-spacing: var(--tracking-wide);
+  font-stretch: 112%;
+  font-size: 0.75rem;
+  line-height: 1.2;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
   color: var(--color-mute);
   font-weight: 500;
 }
 @utility label-caps {
-  font-size: 0.75rem;
-  line-height: 1.2;
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
+  font-size: 0.875rem;
+  line-height: 1.3;
   font-weight: 500;
-}
-@utility display {
-  font-weight: 400;
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-display);
-  line-height: 1.08;
-  text-wrap: balance;
 }
 
 /* Motion ------------------------------------------------------------ */
+
+/* Photographs reveal with a short scale settle; text stays put. */
 .reveal {
   opacity: 0;
-  transform: translateY(14px);
+  transform: translateY(12px);
   transition:
-    opacity 900ms var(--ease-out-soft),
-    transform 900ms var(--ease-out-soft);
+    opacity 800ms var(--ease-out-soft),
+    transform 800ms var(--ease-out-soft);
   transition-delay: var(--reveal-delay, 0ms);
 }
 .reveal[data-visible="true"] {
   opacity: 1;
   transform: none;
 }
+
 .hero-image {
-  animation: hero-in 1600ms var(--ease-out-soft) both;
+  animation: hero-in 1800ms var(--ease-out-soft) both;
 }
 .hero-copy > * {
   animation: copy-in 1000ms var(--ease-out-soft) both;
 }
-.hero-copy > *:nth-child(2) { animation-delay: 120ms; }
-.hero-copy > *:nth-child(3) { animation-delay: 240ms; }
-.hero-copy > *:nth-child(4) { animation-delay: 360ms; }
+.hero-copy > *:nth-child(2) { animation-delay: 140ms; }
+.hero-copy > *:nth-child(3) { animation-delay: 280ms; }
+.hero-copy > *:nth-child(4) { animation-delay: 420ms; }
+
+/* Hero slideshow: slow crossfade with a gentle settle; the bar shows time to the next car. */
+.hero-slide {
+  opacity: 0;
+  transition: opacity 1100ms var(--ease-out-soft);
+}
+.hero-slide img {
+  transform: scale(1.06);
+  transition: transform 6000ms linear;
+}
+.hero-slide[data-active] { opacity: 1; }
+.hero-slide[data-active] img { transform: scale(1); }
+.hero-progress { width: 0; }
+.hero-progress[data-state="done"] { width: 100%; }
+.hero-progress[data-state="running"] { animation: hero-progress var(--hero-interval) linear both; }
+.hero-progress[data-state="paused"] { width: 100%; }
+@keyframes hero-progress { from { width: 0; } to { width: 100%; } }
+
+/* Headline lines rise out of a mask, once, on load. */
+.line-mask { display: block; overflow: hidden; padding-bottom: 0.04em; }
+.line-mask > span { display: block; animation: line-in 1100ms var(--ease-out-soft) both; }
+.line-mask:nth-child(2) > span { animation-delay: 110ms; }
+.line-mask:nth-child(3) > span { animation-delay: 220ms; }
 
 @keyframes hero-in {
-  from { opacity: 0; transform: scale(1.03); }
+  from { opacity: 0; transform: scale(1.04); }
   to { opacity: 1; transform: none; }
 }
 @keyframes copy-in {
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: none; }
 }
+@keyframes line-in {
+  from { transform: translateY(105%); }
+  to { transform: none; }
+}
+
+/* Dialogs and side panels: fast, understated open/close. */
+dialog[data-kind] {
+  transition:
+    opacity 180ms var(--ease-out-quick),
+    transform 220ms var(--ease-out-quick),
+    overlay 220ms allow-discrete,
+    display 220ms allow-discrete;
+  opacity: 0;
+}
+dialog[data-kind][open] { opacity: 1; transform: none; }
+dialog[data-kind="modal"] { transform: translateY(8px) scale(0.985); }
+dialog[data-kind="panel"] { transform: translateX(24px); }
+@starting-style {
+  dialog[data-kind][open] { opacity: 0; }
+  dialog[data-kind="modal"][open] { transform: translateY(8px) scale(0.985); }
+  dialog[data-kind="panel"][open] { transform: translateX(24px); }
+}
+dialog::backdrop {
+  background: rgb(8 9 11 / 0);
+  transition: background 200ms var(--ease-out-quick), overlay 200ms allow-discrete, display 200ms allow-discrete;
+}
+dialog[open]::backdrop { background: rgb(8 9 11 / 0.74); }
+@starting-style {
+  dialog[open]::backdrop { background: rgb(8 9 11 / 0); }
+}
+
+/* Small spinner for loading states */
+.spinner {
+  width: 1em;
+  height: 1em;
+  border-radius: 9999px;
+  border: 1.5px solid currentColor;
+  border-right-color: transparent;
+  animation: spin 700ms linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .reveal, .reveal[data-visible="true"] { opacity: 1; transform: none; transition: none; }
-  .hero-image, .hero-copy > * { animation: none; }
+  .hero-image, .hero-copy > *, .line-mask > span { animation: none; }
+  .hero-slide img { transform: none !important; }
   *, *::before, *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; }
-}
-
-/* Native <dialog> backdrop */
-dialog::backdrop {
-  background: rgb(8 9 11 / 0.78);
+  .spinner { animation-duration: 1400ms !important; }
 }
 
 /* Select chevron */
 .select-chevron {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath stroke='%23F4F0E9' stroke-width='1.25' d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath stroke='%23A1A3A7' stroke-width='1.4' d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 1rem center;
-  background-size: 12px 8px;
+  background-size: 11px 7px;
 }
 
 /* Autofill on dark */
@@ -145,4 +243,80 @@ input:-webkit-autofill:focus {
   -webkit-text-fill-color: var(--color-ivory);
   -webkit-box-shadow: 0 0 0 1000px var(--color-ink-2) inset;
   caret-color: var(--color-ivory);
+}
+
+/* Hide scrollbars on horizontally scrolling filter rows, keep them scrollable */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* ── Application page ─────────────────────────────────────────────
+   Glass panels and quiet, precise controls. A thin ivory line draws
+   across the bottom of a field as it takes focus. Scoped to the public
+   form so admin controls keep their compact style. */
+.apply-surface {
+  background:
+    radial-gradient(60rem 30rem at 80% -10%, rgb(244 240 233 / 0.035), transparent 70%),
+    var(--color-ink);
+}
+
+.apply-scan {
+  background: linear-gradient(90deg, transparent, rgb(244 240 233 / 0.35), transparent);
+}
+@media (min-width: 1024px) {
+  .apply-scan { background: linear-gradient(180deg, transparent, rgb(244 240 233 / 0.22) 45%, transparent); }
+}
+
+.apply-card {
+  position: relative;
+  border-radius: 1.25rem;
+  border: 1px solid rgb(244 240 233 / 0.08);
+  background: linear-gradient(180deg, rgb(244 240 233 / 0.035), rgb(244 240 233 / 0.012) 40%, rgb(17 18 21 / 0.6));
+  box-shadow: inset 0 1px 0 rgb(244 240 233 / 0.06), 0 24px 60px -30px rgb(0 0 0 / 0.8);
+  backdrop-filter: blur(12px);
+}
+
+.apply-form :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea) {
+  min-height: 3.5rem;
+  border-radius: 0.75rem;
+  border: 1px solid rgb(244 240 233 / 0.1);
+  background:
+    linear-gradient(var(--color-ivory), var(--color-ivory)) bottom center / 0% 1px no-repeat,
+    linear-gradient(180deg, rgb(244 240 233 / 0.045), rgb(244 240 233 / 0.015));
+  box-shadow: inset 0 1px 0 rgb(244 240 233 / 0.04);
+  font-size: 1rem;
+  letter-spacing: 0.005em;
+  transition: border-color 200ms, background-size 450ms cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 250ms;
+}
+.apply-form textarea { padding-block: 0.9rem; }
+.apply-form select {
+  background:
+    linear-gradient(var(--color-ivory), var(--color-ivory)) bottom center / 0% 1px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23a1a3a7' stroke-width='1.4'/%3E%3C/svg%3E") right 1rem center / 1rem no-repeat,
+    linear-gradient(180deg, rgb(244 240 233 / 0.045), rgb(244 240 233 / 0.015));
+}
+.apply-form :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea):hover {
+  border-color: rgb(244 240 233 / 0.18);
+}
+.apply-form :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea):focus {
+  outline: none;
+  border-color: rgb(244 240 233 / 0.45);
+  background-size: 100% 1px, auto;
+  box-shadow: inset 0 1px 0 rgb(244 240 233 / 0.06), 0 0 0 4px rgb(244 240 233 / 0.05), 0 12px 32px -18px rgb(244 240 233 / 0.35);
+}
+.apply-form select:focus { background-size: 100% 1px, 1rem, auto; }
+.apply-form :is(input, select, textarea)[aria-invalid="true"] { border-color: rgb(217 161 154 / 0.7); }
+.apply-form label { color: var(--color-ivory-dim); }
+
+.apply-form .apply-tile {
+  border-radius: 0.875rem;
+  background: linear-gradient(180deg, rgb(244 240 233 / 0.04), rgb(244 240 233 / 0.012));
+}
+.apply-form .apply-tile:has(:checked) {
+  background: linear-gradient(180deg, rgb(244 240 233 / 0.09), rgb(244 240 233 / 0.03));
+  box-shadow: 0 0 0 4px rgb(244 240 233 / 0.05), 0 14px 36px -20px rgb(244 240 233 / 0.4);
+}
+.apply-form .apply-drop { border-radius: 1rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .apply-form :is(input, select, textarea) { transition: none; }
 }

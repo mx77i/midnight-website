@@ -7,7 +7,9 @@ import { ActionForm } from "@/components/admin/ActionForm";
 import { ConfirmAction } from "@/components/admin/ConfirmAction";
 import { StatusBadge } from "@/components/admin/StatusBadge";
 import { Field, Input, Select, Textarea } from "@/components/ui/Field";
-import { ArrowLeft, ArrowUpRight } from "@/components/ui/Icons";
+import { ArrowUpRight } from "@/components/ui/Icons";
+import { PageHeader } from "@/components/admin/PageHeader";
+import { BackLink, Panel, PanelHeader } from "@/components/admin/ui";
 import { removeMember, updateMember } from "@/app/admin/actions";
 
 export default async function MemberDetail({ params }: PageProps<"/admin/members/[id]">) {
@@ -17,50 +19,60 @@ export default async function MemberDetail({ params }: PageProps<"/admin/members
   const { data: m } = await supabase.from("members").select("*").eq("id", id).maybeSingle();
   if (!m) notFound();
 
+  const link = "inline-flex items-center gap-1 text-sm text-mute transition-colors hover:text-ivory";
   return (
-    <div className="space-y-10">
-      <Link href="/admin/members" className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-mute hover:text-ivory"><ArrowLeft /> Members</Link>
-      <div>
-        <p className="eyebrow">Member since {formatDate(m.joined_at)}</p>
-        <h1 className="mt-3 text-2xl font-normal sm:text-3xl">{m.full_name}</h1>
-        <div className="mt-4 flex flex-wrap items-center gap-4 text-sm">
+    <div className="space-y-8">
+      <PageHeader back={<BackLink href="/admin/members">Members</BackLink>} title={m.full_name}
+        meta={<>
           <StatusBadge status={m.status} />
-          <a href={instagramUrl(m.instagram)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-mute hover:text-ivory">@{m.instagram} <ArrowUpRight /></a>
-          <a href={whatsappUrl(m.whatsapp)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-mute hover:text-ivory">WhatsApp <ArrowUpRight /></a>
-          <a href={`mailto:${m.email}`} className="text-mute hover:text-ivory">{m.email}</a>
-          {m.application_id && <Link href={`/admin/applications/${m.application_id}`} className="text-mute underline underline-offset-4 hover:text-ivory">Original application</Link>}
-        </div>
-      </div>
+          <span className="text-sm text-mute">Member since {formatDate(m.joined_at)}</span>
+          <span aria-hidden="true" className="text-line-strong max-sm:hidden">/</span>
+          <a href={instagramUrl(m.instagram)} target="_blank" rel="noopener noreferrer" className={link}>@{m.instagram} <ArrowUpRight /></a>
+          <a href={whatsappUrl(m.whatsapp)} target="_blank" rel="noopener noreferrer" className={link}>WhatsApp <ArrowUpRight /></a>
+          <a href={`mailto:${m.email}`} className={link}>{m.email}</a>
+          {m.application_id && <Link href={`/admin/applications/${m.application_id}`} className="text-sm text-ivory underline decoration-line-strong underline-offset-4 hover:decoration-ivory">Original application</Link>}
+        </>} />
 
-      <ActionForm action={updateMember} submitLabel="Save member" className="max-w-3xl space-y-6 border-t border-line pt-10">
+      <ActionForm action={updateMember} submitLabel="Save member" className="max-w-3xl space-y-6">
         <input type="hidden" name="id" value={m.id} />
-        <div className="grid gap-6 sm:grid-cols-2">
-          <Field id="full_name" label="Name" required><Input id="full_name" name="full_name" defaultValue={m.full_name} required /></Field>
-          <Field id="instagram" label="Instagram" required><Input id="instagram" name="instagram" defaultValue={m.instagram} required /></Field>
-          <Field id="whatsapp" label="WhatsApp" required><Input id="whatsapp" name="whatsapp" type="tel" defaultValue={m.whatsapp} required /></Field>
-          <Field id="status" label="Membership status" required>
-            <Select id="status" name="status" defaultValue={m.status}><option value="active">Active</option><option value="inactive">Inactive</option></Select>
-          </Field>
-        </div>
-        <p className="eyebrow border-t border-line pt-6">Vehicle</p>
-        <div className="grid gap-6 sm:grid-cols-2">
-          <Field id="vehicle_type" label="Type" required>
-            <Select id="vehicle_type" name="vehicle_type" defaultValue={m.vehicle_type}><option value="car">Car</option><option value="motorcycle">Motorcycle</option></Select>
-          </Field>
-          <Field id="model_year" label="Year" required><Input id="model_year" name="model_year" type="number" min={1950} max={2100} defaultValue={m.model_year} required /></Field>
-          <Field id="manufacturer" label="Manufacturer" required><Input id="manufacturer" name="manufacturer" defaultValue={m.manufacturer} required /></Field>
-          <Field id="model" label="Model" required><Input id="model" name="model" defaultValue={m.model} required /></Field>
-        </div>
-        <Field id="notes" label="Private notes" optional><Textarea id="notes" name="notes" rows={4} defaultValue={m.notes ?? ""} maxLength={4000} /></Field>
+        <Panel>
+          <PanelHeader title="Member" />
+          <div className="grid gap-6 p-5 sm:grid-cols-2 sm:p-6">
+            <Field id="full_name" label="Name" required><Input id="full_name" name="full_name" defaultValue={m.full_name} required /></Field>
+            <Field id="instagram" label="Instagram" required><Input id="instagram" name="instagram" defaultValue={m.instagram} required /></Field>
+            <Field id="whatsapp" label="WhatsApp" required><Input id="whatsapp" name="whatsapp" type="tel" defaultValue={m.whatsapp} required /></Field>
+            <Field id="status" label="Membership status" required>
+              <Select id="status" name="status" defaultValue={m.status}><option value="active">Active</option><option value="inactive">Inactive</option></Select>
+            </Field>
+          </div>
+        </Panel>
+        <Panel>
+          <PanelHeader title="Vehicle" />
+          <div className="grid gap-6 p-5 sm:grid-cols-2 sm:p-6">
+            <Field id="vehicle_type" label="Type" required>
+              <Select id="vehicle_type" name="vehicle_type" defaultValue={m.vehicle_type}><option value="car">Car</option><option value="motorcycle">Motorcycle</option></Select>
+            </Field>
+            <Field id="model_year" label="Year" required><Input id="model_year" name="model_year" type="number" min={1950} max={2100} defaultValue={m.model_year} required /></Field>
+            <Field id="manufacturer" label="Manufacturer" required><Input id="manufacturer" name="manufacturer" defaultValue={m.manufacturer} required /></Field>
+            <Field id="model" label="Model" required><Input id="model" name="model" defaultValue={m.model} required /></Field>
+          </div>
+        </Panel>
+        <Panel>
+          <PanelHeader title="Private notes" description="Only visible to administrators." />
+          <div className="p-5 sm:p-6">
+            <label htmlFor="notes" className="sr-only">Private notes</label>
+            <Textarea id="notes" name="notes" rows={4} defaultValue={m.notes ?? ""} maxLength={4000} />
+          </div>
+        </Panel>
       </ActionForm>
 
-      <section className="border-t border-line pt-10">
-        <h2 className="eyebrow">Remove membership</h2>
-        <p className="mt-3 max-w-xl text-sm text-mute">Deletes this member record. Prefer marking the member inactive if they may return. The original application, if any, is kept.</p>
-        <div className="mt-5">
-          <ConfirmAction action={removeMember} hidden={{ id: m.id }} trigger="Remove membership" triggerVariant="danger"
-            title={`Remove ${m.full_name}?`} body="This permanently deletes the member record." confirmLabel="Remove" confirmVariant="danger" />
+      <section className="flex max-w-3xl flex-col gap-4 rounded-[var(--radius-panel)] border border-danger/20 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <div>
+          <h2 className="text-body font-semibold">Remove membership</h2>
+          <p className="mt-1 max-w-xl text-sm text-mute">Deletes this member record. Prefer marking the member inactive if they may return. The original application, if any, is kept.</p>
         </div>
+        <ConfirmAction action={removeMember} hidden={{ id: m.id }} trigger="Remove membership" triggerVariant="danger"
+          title={`Remove ${m.full_name}?`} body="This permanently deletes the member record." confirmLabel="Remove" confirmVariant="danger" />
       </section>
     </div>
   );

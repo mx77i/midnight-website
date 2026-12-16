@@ -1,11 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Host_Grotesk } from "next/font/google";
+import { Archivo } from "next/font/google";
 import { SITE_URL } from "@/lib/env";
 import "./globals.css";
 
-const host = Host_Grotesk({
-  variable: "--font-host",
+// One variable family at two widths: expanded for display, normal for reading and UI.
+const archivo = Archivo({
+  variable: "--font-archivo",
   subsets: ["latin"],
+  axes: ["wdth"],
   display: "swap",
 });
 
@@ -33,7 +35,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${host.variable} antialiased`}>
+    <html lang="en" className={`${archivo.variable} antialiased`}>
       <body className="min-h-dvh bg-ink text-ivory">{children}</body>
     </html>
   );

@@ -68,9 +68,9 @@ export function MfaSetup() {
       {factors === null ? <p className="text-sm text-mute">Loading…</p> : verified.length ? (
         <ul className="space-y-2">
           {verified.map((f) => (
-            <li key={f.id} className="flex items-center justify-between gap-4 border border-line px-4 py-3 text-sm">
-              <span>On · {f.friendly_name ?? "Authenticator app"}</span>
-              <button type="button" onClick={() => remove(f.id)} className="text-xs uppercase tracking-[0.16em] text-mute hover:text-ivory">Remove</button>
+            <li key={f.id} className="flex items-center justify-between gap-4 rounded-[var(--radius-ctl)] border border-line bg-ink px-4 py-3 text-sm">
+              <span className="flex items-center gap-2.5"><span aria-hidden="true" className="size-2 rounded-full bg-ivory" />Two-factor is on <span className="text-mute">({f.friendly_name ?? "Authenticator app"})</span></span>
+              <Button type="button" variant="quiet" size="sm" onClick={() => remove(f.id)}>Remove</Button>
             </li>
           ))}
         </ul>
@@ -81,12 +81,12 @@ export function MfaSetup() {
         </div>
       ) : null}
       {enrolling && (
-        <form onSubmit={verify} className="space-y-5 border border-line p-5">
+        <form onSubmit={verify} className="space-y-5 rounded-[var(--radius-ctl)] border border-line bg-ink p-5">
           <p className="text-sm">Scan this QR code with your authenticator app, then enter the 6-digit code.</p>
           {/* eslint-disable-next-line @next/next/no-img-element -- data URI QR from Supabase */}
-          <img src={enrolling.qr} alt="QR code for your authenticator app" className="size-44 bg-white p-2" />
+          <img src={enrolling.qr} alt="QR code for your authenticator app" className="size-44 rounded-[var(--radius-ctl)] bg-white p-2" />
           <p className="break-all text-xs text-mute">Can&apos;t scan? Enter this key: <span className="text-ivory">{enrolling.secret}</span></p>
-          <label className="block"><span className="label-caps mb-2.5 block">Code</span>
+          <label className="block"><span className="mb-2 block text-sm font-medium">Code</span>
             <Input name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={7} required className="max-w-40 tracking-[0.3em]" /></label>
           <div className="flex gap-3"><Button type="submit" disabled={busy}>{busy ? "Verifying…" : "Turn on"}</Button>
             <Button type="button" variant="ghost" onClick={() => setEnrolling(null)}>Cancel</Button></div>

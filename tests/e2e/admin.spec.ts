@@ -15,7 +15,7 @@ async function login(page: Page) {
 async function seedApplication(name: string, make = "Ferrari", model = "Roma") {
   const db = service();
   const p = `incoming/${randomUUID()}.jpg`;
-  await db.storage.from("application-photos").upload(p, readFileSync(path.join(__dirname, "../../public/images/preview/g-porsche.jpg")), { contentType: "image/jpeg" });
+  await db.storage.from("application-photos").upload(p, readFileSync(path.join(__dirname, "fixtures/car.jpg")), { contentType: "image/jpeg" });
   const email = `e2e-admin-${randomUUID().slice(0, 8)}@example.com`;
   const { data, error } = await db.from("applications").insert({
     reference: `MAC-2026-${randomUUID().replace(/-/g, "").slice(0, 6).toUpperCase()}`, submission_key: randomUUID(),
@@ -93,7 +93,7 @@ test("reject with a private note, and request more information", async ({ page }
   await expect(page.getByRole("dialog")).toBeHidden();
 
   await page.goto(`/admin/applications/${b.id}`);
-  await page.getByRole("button", { name: "Request more info" }).click();
+  await page.getByRole("button", { name: "Request information" }).click();
   // An empty message is blocked (the dialog stays open).
   await page.getByRole("dialog").getByRole("button", { name: "Send request" }).click();
   await expect(page.getByRole("dialog")).toBeVisible();

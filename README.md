@@ -25,7 +25,7 @@ landing page, application form with validation and private photo upload, server-
 2. A Vercel project and domain.
 3. A Resend account with a verified sending domain (optional; without it the site works and the dashboard says "email not configured").
 4. Your real Instagram URL and contact email (entered in Admin → Settings).
-5. Real MIDNIGHT photography (hero + gallery). Current imagery is derived from the approved reference render and labelled as preview.
+5. Real MIDNIGHT photography (hero + gallery). Current imagery is licensed Unsplash photography used as mood imagery (see `public/images/photo/CREDITS.md`); the gallery switches to your uploads automatically.
 6. Vector masters of the logo and monogram (current files are transparent PNGs made from the supplied rasters).
 7. Legal review of `/privacy` and `/rules` by a UAE professional (see notes in `src/app/privacy/page.tsx`).
 
@@ -99,6 +99,14 @@ Templates: application received, approved, rejected, more information requested,
 - Upload real gallery photos; the preview imagery then disappears automatically.
 
 ---
+
+## Design system (V2)
+
+- **Type:** Archivo (variable, Google Fonts via `next/font`), one family at two widths: expanded (`display` utility, uppercase) for headlines, normal width for reading and UI. `title` is the semi-expanded UI title style; `meta` is small uppercase metadata, used sparingly.
+- **Colour:** `#08090B` ink, `#111215` / `#17191C` / `#1D1F23` surfaces, `#F4F0E9` ivory, `#A1A3A7` / `#8A8C91` secondary text, `#292B2F` / `#3A3D42` lines. No accent colour. Status is shown by label + glyph shape + fill, never colour alone (`StatusBadge`).
+- **Radii:** 4px controls (`--radius-ctl`), 8px admin panels and dialogs (`--radius-panel`); photography on the public site is square-cornered.
+- **Admin kit:** `src/components/admin/ui.tsx` (Panel, PanelHeader, EmptyState, Segmented filters, Thumb, DefinitionRows), `PageHeader`, `SidePanel` (right-hand dialog, used for Add partner).
+- **Motion:** CSS only (no animation libraries): one hero load sequence, photo reveals, `@starting-style` dialog transitions. All disabled under `prefers-reduced-motion`.
 
 ## Project layout
 
