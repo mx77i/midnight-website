@@ -10,11 +10,11 @@ export const revalidate = 3600;
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy Policy" updated="16 December 2026">
+    <LegalPage title="Privacy Policy" updated="17 December 2026">
       <section>
         <p>
-          This policy explains what personal information MIDNIGHT Automotive Club (&ldquo;MIDNIGHT&rdquo;, &ldquo;we&rdquo;) collects, why,
-          and how it is protected. MIDNIGHT is a free, invitation-based automotive community based in Dubai, United Arab Emirates.
+          This policy explains what personal information 777 Car Club (&ldquo;the Club&rdquo;, &ldquo;we&rdquo;), operated by 777 Group, collects, why,
+          and how it is protected. The Club is a complimentary, application-reviewed automotive community based in Dubai, United Arab Emirates.
         </p>
       </section>
       <section>
@@ -22,7 +22,9 @@ export default function PrivacyPage() {
         <p>When you apply for membership we collect only what we need to review your application:</p>
         <ul>
           <li>Your full name, Instagram username, email address and WhatsApp number.</li>
-          <li>Your vehicle type, manufacturer, model, model year and a photograph of your vehicle.</li>
+          <li>Your nationality.</li>
+          <li>Your vehicle type, manufacturer, model, model year and photographs of your vehicle (including front and rear).</li>
+          <li>Photographs of your Mulkiya (vehicle registration card) and driving licence, front and back. We use these only to confirm that the vehicle is yours and that you can drive it.</li>
           <li>Optional details you choose to share: vehicle modifications and how you heard about us.</li>
           <li>Your agreement to the Club Rules and this policy, your optional marketing preference, and the date of submission.</li>
         </ul>
@@ -44,7 +46,7 @@ export default function PrivacyPage() {
       <section>
         <h2>Who can see it</h2>
         <p>
-          Your application and photo are visible only to the MIDNIGHT administrator. They are stored privately with our
+          Your application, photos and documents are visible only to 777 Car Club administrators. They are stored privately with our
           infrastructure providers (Supabase for the database and file storage, Vercel for hosting, and an email delivery
           provider for transactional emails), who process data on our behalf. Some of these providers may store data outside the UAE.
         </p>
@@ -52,7 +54,7 @@ export default function PrivacyPage() {
       <section>
         <h2>How long we keep it</h2>
         <ul>
-          <li>Applications that are not approved are deleted, including the vehicle photo, within 12 months of the decision.</li>
+          <li>Applications that are not approved are deleted, including the vehicle photos and document images, within 12 months of the decision.</li>
           <li>Member records are kept while you are a member and deleted within 12 months after membership ends.</li>
           <li>You can ask us to delete your information at any time.</li>
         </ul>
@@ -67,7 +69,7 @@ export default function PrivacyPage() {
       <section>
         <h2>Security</h2>
         <p>
-          Data is encrypted in transit, vehicle photos are kept in private storage, and access is limited to an administrator
+          Data is encrypted in transit, vehicle photos and document images are kept in private storage, and access is limited to an administrator
           account protected by strong authentication.
         </p>
       </section>

@@ -6,5 +6,5 @@ const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 export function generateReference(date = new Date()): string {
   let code = "";
   for (let i = 0; i < 6; i++) code += ALPHABET[randomInt(ALPHABET.length)];
-  return `MAC-${date.getUTCFullYear()}-${code}`;
+  return `777-${date.getUTCFullYear()}-${code}`;
 }

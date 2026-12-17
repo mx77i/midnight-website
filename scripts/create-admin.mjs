@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Create (or promote) the MIDNIGHT administrator. Public sign-up is disabled, so this is the
+ * Create (or promote) the 777 Car Club administrator. Public sign-up is disabled, so this is the
  * only way to get an admin account.
  *
  *   node --env-file=.env.local scripts/create-admin.mjs founder@example.com 'a-long-unique-password'

@@ -27,7 +27,7 @@ describe("csv", () => {
 
 describe("references", () => {
   it("match the database constraint", () => {
-    for (let i = 0; i < 200; i++) expect(generateReference()).toMatch(/^MAC-\d{4}-[A-Z0-9]{6}$/);
+    for (let i = 0; i < 200; i++) expect(generateReference()).toMatch(/^777-\d{4}-[A-Z0-9]{6}$/);
   });
 });
 

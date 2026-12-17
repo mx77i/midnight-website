@@ -9,8 +9,8 @@ export default function RulesPage() {
     <LegalPage title="Club Rules & Code of Conduct" updated="16 December 2026">
       <section>
         <p>
-          MIDNIGHT exists to share a passion for exceptional machines, responsibly. Every member, guest and partner
-          agrees to these rules. They apply to every MIDNIGHT drive, meet and event, and to the journey to and from it.
+          777 Car Club exists to share a passion for exceptional machines, responsibly. Every member, guest and partner
+          agrees to these rules. They apply to every 777 Car Club drive, meet and event, and to the journey to and from it.
         </p>
       </section>
       <section>
@@ -46,15 +46,15 @@ export default function RulesPage() {
         <h2>4. Membership</h2>
         <ul>
           <li>Membership is free, personal and non-transferable. Every application is reviewed individually and the administrator&apos;s decision is final.</li>
-          <li>MIDNIGHT may decline an application, or suspend or end a membership, at its discretion, in particular for any breach of these rules.</li>
+          <li>777 Car Club may decline an application, or suspend or end a membership, at its discretion, in particular for any breach of these rules.</li>
           <li>Participation in any drive or event is voluntary and at your own risk. You remain solely responsible for your vehicle, your conduct and compliance with the law.</li>
         </ul>
       </section>
       <section>
         <h2>5. Content</h2>
         <p>
-          MIDNIGHT may photograph and film its events. By attending, you agree that images in which you or your
-          vehicle appear may be used on MIDNIGHT channels. If you would prefer not to appear, tell the organiser at the
+          777 Car Club may photograph and film its events. By attending, you agree that images in which you or your
+          vehicle appear may be used on 777 Car Club channels. If you would prefer not to appear, tell the organiser at the
           event or contact us and we will do our best to accommodate you.
         </p>
       </section>

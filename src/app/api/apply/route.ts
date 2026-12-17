@@ -1,6 +1,6 @@
 import { NextResponse, after, type NextRequest } from "next/server";
 import { createServiceClient } from "@/lib/supabase/service";
-import { applicationSchema, fieldErrors, resolveVehicle, MAX_PHOTO_BYTES } from "@/lib/validation";
+import { applicationSchema, fieldErrors, resolveVehicle, DOCUMENTS, MAX_PHOTO_BYTES } from "@/lib/validation";
 import { sniffImage } from "@/lib/files";
 import { generateReference } from "@/lib/reference";
 import { clientHash, consumeRateLimit } from "@/lib/ratelimit";
@@ -58,22 +58,23 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Too many applications from this connection. Please try again later." }, { status: 429 });
     }
 
-    // Verify the uploaded photo server-side: it must exist, be ≤ 10 MB and really be an image.
-    const { data: file, error: dlError } = await db.storage.from(BUCKET).download(input.photoPath);
-    if (dlError || !file) {
-      return NextResponse.json({ error: "Your photo upload was not found. Please upload it again.", fields: { photo: "Please upload the photo again." } }, { status: 422 });
-    }
-    const bytes = new Uint8Array(await file.arrayBuffer());
-    const sniffed = sniffImage(bytes.subarray(0, 32));
-    const expectedExt = input.photoPath.split(".").pop();
-    const extOk =
-      (sniffed === "image/jpeg" && expectedExt === "jpg") ||
-      (sniffed === "image/png" && expectedExt === "png") ||
-      (sniffed === "image/heic" && expectedExt === "heic");
-    if (bytes.byteLength > MAX_PHOTO_BYTES || !extOk) {
-      await db.storage.from(BUCKET).remove([input.photoPath]);
+    // Verify every upload server-side: it must exist, be ≤ 10 MB and really be an image
+    // of the type its extension claims. A failure names the exact field.
+    const uploads: [field: string, path: string][] = [
+      ["photo", input.photoPath],
+      ...DOCUMENTS.map((d) => [d.key, input.documents[d.key]] as [string, string]),
+    ];
+    const results = await Promise.all(uploads.map(async ([field, path]) => [field, path, await verifyUpload(db, path)] as const));
+    const bad = results.filter(([, , r]) => r !== "ok");
+    if (bad.length) {
+      const fields: Record<string, string> = {};
+      for (const [field, path, r] of bad) {
+        if (r === "invalid") await db.storage.from(BUCKET).remove([path]);
+        fields[field] = r === "missing" ? "Please upload this photo again." : "Please upload a JPG, PNG or HEIC photo under 10 MB.";
+      }
+      const missingOnly = bad.every(([, , r]) => r === "missing");
       return NextResponse.json(
-        { error: "That file is not a supported image.", fields: { photo: "Please upload a JPG, PNG or HEIC photo under 10 MB." } },
+        { error: missingOnly ? "Some uploads were not found. Please upload them again." : "That file is not a supported image.", fields },
         { status: 422 },
       );
     }
@@ -93,14 +94,18 @@ export async function POST(request: NextRequest) {
           instagram: input.instagram,
           email: input.email,
           whatsapp: input.whatsapp,
-          vehicle_type: input.vehicleType,
+          vehicle_type: "car",
           manufacturer: vehicle.manufacturer,
           model: vehicle.model,
           model_not_listed: vehicle.notListed,
+          other_vehicle: vehicle.otherVehicle,
+          vehicle_notes: input.vehicleNotes ?? null,
           model_year: input.modelYear,
           photo_path: input.photoPath,
+          nationality: input.nationality,
+          ...Object.fromEntries(DOCUMENTS.map((d) => [d.column, input.documents[d.key]])),
           modifications: input.modifications ?? null,
-          referral_source: input.referralSource ?? null,
+          referral_source: input.referralSource,
           rules_accepted_at: now,
           privacy_accepted_at: now,
           marketing_opt_in: input.marketingOptIn,
@@ -143,6 +148,7 @@ export async function POST(request: NextRequest) {
             vehicle: `${input.modelYear} ${vehicle.manufacturer} ${vehicle.model}`,
             reference,
             notListed: vehicle.notListed,
+            otherVehicle: vehicle.otherVehicle,
             applicationId,
           }),
         );
@@ -155,4 +161,19 @@ export async function POST(request: NextRequest) {
     console.error("[apply]", e);
     return NextResponse.json({ error: "Something went wrong on our side. Your answers are still here — please try again." }, { status: 500 });
   }
+}
+
+type Verify = "ok" | "missing" | "invalid";
+
+async function verifyUpload(db: ReturnType<typeof createServiceClient>, path: string): Promise<Verify> {
+  const { data: file, error } = await db.storage.from(BUCKET).download(path);
+  if (error || !file) return "missing";
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const sniffed = sniffImage(bytes.subarray(0, 32));
+  const ext = path.split(".").pop();
+  const extOk =
+    (sniffed === "image/jpeg" && ext === "jpg") ||
+    (sniffed === "image/png" && ext === "png") ||
+    (sniffed === "image/heic" && ext === "heic");
+  return bytes.byteLength <= MAX_PHOTO_BYTES && extOk ? "ok" : "invalid";
 }

@@ -60,7 +60,6 @@ export default async function MembersPage({ searchParams }: PageProps<"/admin/me
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <Segmented label="Filter by status" items={[{ k: null, l: "All" }, { k: "active", l: "Active" }, { k: "inactive", l: "Inactive" }].map((o) => ({ href: `/admin/members${params({ status: o.k })}`, label: o.l, active: status === o.k }))} />
-          <Segmented label="Filter by vehicle type" items={[{ k: null, l: "All vehicles" }, { k: "car", l: "Cars" }, { k: "motorcycle", l: "Motorcycles" }].map((o) => ({ href: `/admin/members${params({ type: o.k })}`, label: o.l, active: type === o.k }))} />
         </div>
         <form method="get" role="search" className="relative lg:w-72">
           {status && <input type="hidden" name="status" value={status} />}
@@ -79,7 +78,7 @@ export default async function MembersPage({ searchParams }: PageProps<"/admin/me
             icon={filtered ? <SearchIcon className="size-[18px]" /> : <UsersIcon className="size-[18px]" />}
             title={filtered ? "No members match these filters." : "No members yet."}
             body={filtered ? <Link href="/admin/members" className="underline underline-offset-4 hover:text-ivory">Clear filters</Link> : "Applicants you approve are added here automatically."}
-            action={filtered ? undefined : <Link href="/admin?status=pending" className={buttonClass("secondary", "sm")}>Review pending applications</Link>}
+            action={filtered ? undefined : <Link href="/admin/applications?status=pending" className={buttonClass("secondary", "sm")}>Review pending applications</Link>}
           />
         ) : (
           <>

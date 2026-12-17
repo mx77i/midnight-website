@@ -1,4 +1,4 @@
-# MIDNIGHT — Administrator guide
+# 777 Car Club — Administrator guide
 
 Everything is at **yourdomain/admin**. It works on your phone.
 
@@ -41,3 +41,15 @@ Everything is at **yourdomain/admin**. It works on your phone.
 - **Data retention**: deletes rejected applications older than 12 months and abandoned uploads. Run it every few months.
 
 Every admin action is recorded in an audit log in the database (`admin_audit_log`).
+
+## Stats, attendance and verification photos (added 17 Dec 2026)
+
+- **Stats** (left menu) shows live figures: members by manufacturer, the models within each make, model years,
+  event attendance, the most active members, nationalities, application outcomes, applications per month and how
+  applicants heard about the club. Hover or tab onto a bar or slice to see its share.
+- **Attendance:** open an event under Events, scroll to **Attendance**, tick who came and press **Save attendance**.
+  Each member's page lists the events they attended.
+- **Verification photos:** every new application includes the car's front and rear, the Mulkiya (front and back)
+  and the driving licence (front and back). They appear on the application under **Verification photos**; click one
+  to open it full size. Links expire after 10 minutes, so reload the page if one stops opening.
+- **Nationality** is asked on the application, copied to the member on approval, and editable on the member page.
