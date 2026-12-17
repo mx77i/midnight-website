@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { createClient } from "@/lib/supabase/browser";
 import { MANUFACTURERS, OTHER, OTHER_LABEL, UNLISTED, UNLISTED_LABEL, modelsFor, modelYears } from "@/lib/vehicles";
-import { ALLOWED_PHOTO_TYPES, MAX_PHOTO_BYTES } from "@/lib/validation";
+import { ALLOWED_PHOTO_TYPES, DOCUMENTS, MAX_PHOTO_BYTES, type DocumentKey } from "@/lib/validation";
+import { COUNTRIES, countryName } from "@/lib/countries";
+import { Flag } from "@/components/ui/Flag";
 import { Field, FieldError, Input, Textarea, describedBy } from "@/components/ui/Field";
 import { Combobox, type ComboOption } from "@/components/ui/Combobox";
 import { Button, ButtonLink } from "@/components/ui/Button";
@@ -18,6 +20,7 @@ type Values = {
   instagram: string;
   email: string;
   whatsapp: string;
+  nationality: string;
   manufacturer: string;
   manufacturerOther: string;
   model: string;
@@ -33,7 +36,7 @@ type Values = {
 };
 
 const EMPTY: Values = {
-  fullName: "", instagram: "", email: "", whatsapp: "",
+  fullName: "", instagram: "", email: "", whatsapp: "", nationality: "",
   manufacturer: "", manufacturerOther: "", model: "", modelOther: "", modelYear: "",
   modifications: "", vehicleNotes: "", referralSource: "",
   acceptRules: false, acceptPrivacy: false, marketingOptIn: false, website: "",
@@ -47,7 +50,8 @@ const STEPS = [
 
 /** Which step each field lives on (server errors jump back to the earliest one). */
 const FIELD_STEP: Record<string, number> = {
-  fullName: 0, instagram: 0, email: 0, whatsapp: 0,
+  fullName: 0, instagram: 0, email: 0, whatsapp: 0, nationality: 0,
+  carFront: 1, carRear: 1, mulkiyaFront: 1, mulkiyaBack: 1, licenceFront: 1, licenceBack: 1, documents: 1,
   manufacturer: 1, manufacturerOther: 1, model: 1, modelOther: 1, modelYear: 1, photo: 1, photoPath: 1, modifications: 1, vehicleNotes: 1,
   referralSource: 2, acceptRules: 2, acceptPrivacy: 2,
 };
@@ -59,6 +63,16 @@ const MANUFACTURER_OPTIONS: ComboOption[] = MANUFACTURERS.map((m) => ({ value: m
 const OTHER_OPTION: ComboOption[] = [{ value: OTHER, label: OTHER_LABEL }];
 const UNLISTED_OPTION: ComboOption[] = [{ value: UNLISTED, label: UNLISTED_LABEL }];
 const HEARD_OPTIONS: ComboOption[] = HEARD_FROM.map((h) => ({ value: h, label: h }));
+const COUNTRY_OPTIONS: ComboOption[] = COUNTRIES.map(([code, name]) => ({ value: code, label: name }));
+const flagIcon = (code: string) => <Flag code={code} />;
+
+type Docs = Record<DocumentKey, File | null>;
+const NO_DOCS = Object.fromEntries(DOCUMENTS.map((d) => [d.key, null])) as Docs;
+const DOC_GROUPS = [
+  { group: "car", title: "Car, front and rear", hint: "Full front and full rear of the same car." },
+  { group: "mulkiya", title: "Mulkiya (vehicle registration card)", hint: "Front and back, all text readable." },
+  { group: "licence", title: "Driving licence", hint: "Front and back, all text readable." },
+] as const;
 
 function fileType(f: File): string | null {
   const t = f.type.toLowerCase();
@@ -92,7 +106,9 @@ export function ApplicationForm({ intro }: { intro?: ReactNode }) {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [previewFailed, setPreviewFailed] = useState(false);
   const [dragging, setDragging] = useState(false);
-  const uploaded = useRef<{ file: File; path: string } | null>(null);
+  const [docs, setDocs] = useState<Docs>(NO_DOCS);
+  // Uploaded files by slot, so a retry after a failed submit doesn't upload them again.
+  const uploaded = useRef(new Map<string, { file: File; path: string }>());
   const topRef = useRef<HTMLDivElement>(null);
   const stepHeading = useRef<HTMLHeadingElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
@@ -148,11 +164,31 @@ export function ApplicationForm({ intro }: { intro?: ReactNode }) {
     setPhoto(null);
     setPreviewUrl(null);
     setPreviewFailed(false);
-    uploaded.current = null;
+    uploaded.current.delete("photo");
     if (fileInput.current) {
       fileInput.current.value = "";
       fileInput.current.focus();
     }
+  }
+
+  /** Checks a chosen file; returns an error message or null. */
+  function checkFile(f: File): string | null {
+    if (!fileType(f)) return "Please choose a JPG, PNG or HEIC image.";
+    if (f.size > MAX_PHOTO_BYTES) return "This photo is larger than 10 MB. Please choose a smaller one.";
+    return null;
+  }
+
+  function onDocChange(key: DocumentKey, f: File | null) {
+    clearError(key);
+    if (f) {
+      const problem = checkFile(f);
+      if (problem) {
+        setErrors((e) => ({ ...e, [key]: problem }));
+        return;
+      }
+    }
+    uploaded.current.delete(key);
+    setDocs((d) => ({ ...d, [key]: f }));
   }
 
   function validateStep(s: number): Errors {
@@ -164,6 +200,7 @@ export function ApplicationForm({ intro }: { intro?: ReactNode }) {
       else if (!EMAIL_RE.test(v.email.trim())) e.email = "Please enter a valid email address, e.g. name@example.com.";
       if (!v.whatsapp.trim()) e.whatsapp = "Please enter your WhatsApp or mobile number.";
       else if (!phoneLooksValid(v.whatsapp)) e.whatsapp = "Please include your country code, e.g. +971 50 123 4567.";
+      if (!v.nationality) e.nationality = "Please select your nationality.";
     }
     if (s === 1) {
       if (!v.manufacturer) e.manufacturer = "Please select a manufacturer.";
@@ -176,8 +213,10 @@ export function ApplicationForm({ intro }: { intro?: ReactNode }) {
       }
       if (!v.modelYear) e.modelYear = "Please select the model year.";
       if (!photo) e.photo = "Please add a photo of your vehicle.";
+      for (const d of DOCUMENTS) if (!docs[d.key]) e[d.key] = `Please add: ${d.label.toLowerCase()}.`;
     }
     if (s === 2) {
+      if (!v.referralSource) e.referralSource = "Please tell us how you heard about 777 Car Club.";
       if (!v.acceptRules) e.acceptRules = "Please accept the Club Rules and Code of Conduct.";
       if (!v.acceptPrivacy) e.acceptPrivacy = "Please accept the Privacy Policy.";
     }
@@ -185,7 +224,8 @@ export function ApplicationForm({ intro }: { intro?: ReactNode }) {
   }
 
   function focusFirstError(e: Errors) {
-    const order = ["fullName", "instagram", "email", "whatsapp", "manufacturer", "manufacturerOther", "model", "modelOther", "modelYear", "photo", "acceptRules", "acceptPrivacy"];
+    const order = ["fullName", "instagram", "email", "whatsapp", "nationality", "manufacturer", "manufacturerOther", "model", "modelOther", "modelYear", "photo",
+      ...DOCUMENTS.map((d) => d.key), "referralSource", "acceptRules", "acceptPrivacy"];
     const first = order.find((k) => e[k]);
     if (!first) return;
     requestAnimationFrame(() => document.getElementById(`${uid}-${first}`)?.focus());
@@ -208,8 +248,9 @@ export function ApplicationForm({ intro }: { intro?: ReactNode }) {
     goTo(step + 1);
   }
 
-  async function uploadPhoto(file: File): Promise<string> {
-    if (uploaded.current?.file === file) return uploaded.current.path;
+  async function uploadFile(slot: string, file: File): Promise<string> {
+    const cached = uploaded.current.get(slot);
+    if (cached?.file === file) return cached.path;
     const contentType = fileType(file)!;
     const res = await fetch("/api/apply/upload-url", {
       method: "POST",
@@ -217,13 +258,13 @@ export function ApplicationForm({ intro }: { intro?: ReactNode }) {
       body: JSON.stringify({ contentType, size: file.size }),
     });
     const json = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(json.error ?? "We could not upload your photo. Please try again.");
+    if (!res.ok) throw new Error(json.error ?? "We could not upload your photos. Please try again.");
     const supabase = createClient();
     const { error } = await supabase.storage
       .from("application-photos")
       .uploadToSignedUrl(json.path, json.token, file, { contentType, upsert: false });
-    if (error) throw new Error("We could not upload your photo. Please check your connection and try again.");
-    uploaded.current = { file, path: json.path };
+    if (error) throw new Error("We could not upload your photos. Please check your connection and try again.");
+    uploaded.current.set(slot, { file, path: json.path });
     return json.path;
   }
 
@@ -246,7 +287,11 @@ export function ApplicationForm({ intro }: { intro?: ReactNode }) {
 
     try {
       setStatus("uploading");
-      const photoPath = await uploadPhoto(photo!);
+      const [photoPath, ...docPaths] = await Promise.all([
+        uploadFile("photo", photo!),
+        ...DOCUMENTS.map((d) => uploadFile(d.key, docs[d.key]!)),
+      ]);
+      const documents = Object.fromEntries(DOCUMENTS.map((d, i) => [d.key, docPaths[i]]));
       setStatus("submitting");
       const payload = {
         submissionKey,
@@ -256,15 +301,17 @@ export function ApplicationForm({ intro }: { intro?: ReactNode }) {
         instagram: v.instagram,
         email: v.email,
         whatsapp: v.whatsapp,
+        nationality: v.nationality,
         manufacturer: v.manufacturer,
         manufacturerOther: isOther ? v.manufacturerOther : undefined,
         model: isOther ? "" : v.model,
         modelOther: showModelOther ? v.modelOther : undefined,
         modelYear: Number(v.modelYear),
         photoPath,
+        documents,
         modifications: v.modifications || undefined,
         vehicleNotes: isOther ? v.vehicleNotes || undefined : undefined,
-        referralSource: v.referralSource || undefined,
+        referralSource: v.referralSource,
         acceptRules: v.acceptRules,
         acceptPrivacy: v.acceptPrivacy,
         marketingOptIn: v.marketingOptIn,
@@ -277,8 +324,9 @@ export function ApplicationForm({ intro }: { intro?: ReactNode }) {
       const json = await res.json().catch(() => ({}));
       if (!res.ok) {
         const fields: Errors = json.fields ?? {};
-        if (fields.photoPath || fields.photo) uploaded.current = null;
+        if (fields.photoPath || fields.photo) uploaded.current.delete("photo");
         if (fields.photoPath) fields.photo = fields.photoPath;
+        for (const d of DOCUMENTS) if (fields[d.key]) uploaded.current.delete(d.key);
         setErrors(fields);
         setFormError(json.error ?? "Something went wrong. Please try again.");
         setStatus("idle");
@@ -390,6 +438,12 @@ export function ApplicationForm({ intro }: { intro?: ReactNode }) {
                     aria-invalid={!!err("whatsapp")} aria-describedby={describedBy(id("whatsapp"), err("whatsapp"), true)} />
                 </Field>
               </div>
+              <Field id={id("nationality")} label="Nationality" required error={err("nationality")} className="sm:max-w-[calc(50%-0.75rem)]">
+                <Combobox id={id("nationality")} value={v.nationality} options={COUNTRY_OPTIONS} icon={flagIcon}
+                  placeholder="Search or select a country" emptyText="No country matches. Check the spelling."
+                  invalid={!!err("nationality")} describedBy={describedBy(id("nationality"), err("nationality"))}
+                  onChange={(c) => set("nationality", c)} />
+              </Field>
             </div>
           )}
 
@@ -507,6 +561,28 @@ export function ApplicationForm({ intro }: { intro?: ReactNode }) {
                 {err("photo") && <FieldError id={id("photo-error")}>{err("photo")}</FieldError>}
               </div>
 
+              <section aria-labelledby={id("docs-title")} className="space-y-6 rounded-[var(--radius-panel)] border border-line p-5 sm:p-6">
+                <div>
+                  <h3 id={id("docs-title")} className="text-body font-semibold text-ivory">Verification photos</h3>
+                  <p className="mt-1 text-sm leading-relaxed text-mute">
+                    Used only to confirm the car is yours. Stored privately and seen only by the club&apos;s administrators.
+                  </p>
+                </div>
+                {DOC_GROUPS.map((g) => (
+                  <fieldset key={g.group}>
+                    <legend className="text-sm font-medium text-ivory">{g.title} <span aria-hidden="true" className="text-mute">*</span></legend>
+                    <p className="mt-1 text-small text-mute">{g.hint}</p>
+                    <div className="mt-3 grid grid-cols-2 gap-3">
+                      {DOCUMENTS.filter((d) => d.group === g.group).map((d) => (
+                        <UploadTile key={d.key} id={id(d.key)} label={d.label} file={docs[d.key]} error={err(d.key)}
+                          onChange={(f) => onDocChange(d.key, f)} />
+                      ))}
+                    </div>
+                  </fieldset>
+                ))}
+                {err("documents") && <FieldError id={id("documents-error")}>{err("documents")}</FieldError>}
+              </section>
+
               {isOther ? (
                 <Field id={id("vehicleNotes")} label="Tell us about the car" optional hint="History, originality, restoration or anything that makes it special.">
                   <Textarea id={id("vehicleNotes")} name="vehicleNotes" rows={4} maxLength={1000} value={v.vehicleNotes} onChange={(e) => set("vehicleNotes", e.target.value)}
@@ -530,6 +606,7 @@ export function ApplicationForm({ intro }: { intro?: ReactNode }) {
                   <ReviewRow k="Instagram" v={`@${v.instagram.replace(/^@+/, "")}`} />
                   <ReviewRow k="Email" v={v.email} />
                   <ReviewRow k="WhatsApp" v={v.whatsapp} />
+                  <ReviewRow k="Nationality" v={countryName(v.nationality) ?? ""} />
                 </ReviewBlock>
                 <ReviewBlock title="Vehicle" onEdit={() => goTo(1)}>
                   <div className="flex gap-4 py-1">
@@ -540,13 +617,15 @@ export function ApplicationForm({ intro }: { intro?: ReactNode }) {
                     <div className="min-w-0">
                       <p className="font-medium text-ivory">{vehicleLabel}</p>
                       {(isOther || v.model === UNLISTED) && <p className="mt-1 text-sm text-gold">Reviewed individually</p>}
+                      <p className="mt-1 text-sm text-mute">{1 + DOCUMENTS.filter((d) => docs[d.key]).length} photos added: vehicle, car front and rear, Mulkiya, driving licence</p>
                     </div>
                   </div>
                 </ReviewBlock>
               </div>
 
-              <Field id={id("referralSource")} label="How did you hear about 777 Car Club?" optional>
+              <Field id={id("referralSource")} label="How did you hear about 777 Car Club?" required error={err("referralSource")}>
                 <Combobox id={id("referralSource")} value={v.referralSource} options={HEARD_OPTIONS} placeholder="Select an option"
+                  invalid={!!err("referralSource")} describedBy={describedBy(id("referralSource"), err("referralSource"))}
                   onChange={(h) => set("referralSource", h)} />
               </Field>
 
@@ -587,7 +666,7 @@ export function ApplicationForm({ intro }: { intro?: ReactNode }) {
             ) : (
               <Button type="submit" size="lg" brand className="sm:min-w-64" disabled={busy}>
                 {busy && <span className="spinner" aria-hidden="true" />}
-                {status === "uploading" ? "Uploading photo…" : status === "submitting" ? "Submitting…" : "Submit application"}
+                {status === "uploading" ? "Uploading photos…" : status === "submitting" ? "Submitting…" : "Submit application"}
                 {!busy && <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" />}
               </Button>
             )}
@@ -659,6 +738,60 @@ function Consent({ id, checked, onChange, error, children }: { id: string; check
         </span>
         <span className="text-sm leading-relaxed text-ivory-dim">{children}</span>
       </label>
+      {error && <FieldError id={`${id}-error`}>{error}</FieldError>}
+    </div>
+  );
+}
+
+/** Compact image picker for one verification photo: preview, replace and remove. */
+function UploadTile({ id, label, file, error, onChange }: {
+  id: string; label: string; file: File | null; error?: string; onChange: (f: File | null) => void;
+}) {
+  const input = useRef<HTMLInputElement>(null);
+  const url = useMemo(() => (file ? URL.createObjectURL(file) : null), [file]);
+  useEffect(() => () => { if (url) URL.revokeObjectURL(url); }, [url]);
+  const [failedFor, setFailedFor] = useState<File | null>(null);
+  const failed = failedFor === file;
+
+  return (
+    <div>
+      <input ref={input} id={id} type="file" className="peer sr-only" accept="image/jpeg,image/png,image/heic,image/heif,.heic,.heif"
+        aria-label={`${label}${file ? ` (added: ${file.name})` : ""}`} aria-invalid={!!error} aria-describedby={error ? `${id}-error` : undefined}
+        onChange={(e) => { onChange(e.target.files?.[0] ?? null); e.target.value = ""; }} />
+      {file ? (
+        <div className="overflow-hidden rounded-[var(--radius-ctl)] border border-line bg-ink-2">
+          <div className="relative aspect-[3/2] bg-ink-3">
+            {url && !failed ? (
+              // eslint-disable-next-line @next/next/no-img-element -- local object URL preview
+              <img src={url} alt="" onError={() => setFailedFor(file)} className="absolute inset-0 size-full object-cover" />
+            ) : (
+              <span className="absolute inset-0 flex items-center justify-center px-3 text-center text-xs text-mute">Preview unavailable. It will still be sent.</span>
+            )}
+          </div>
+          <div className="px-3 pb-2 pt-2.5">
+            <span className="flex min-w-0 items-center gap-1.5 text-xs text-ivory">
+              <CheckIcon className="size-3 shrink-0 text-gold" /><span className="truncate">{label}</span>
+            </span>
+            <span className="-ml-1.5 mt-1 flex gap-1">
+              <button type="button" onClick={() => input.current?.click()} className="rounded px-1.5 py-1 text-xs text-mute hover:text-ivory">
+                Replace<span className="sr-only"> {label}</span>
+              </button>
+              <button type="button" onClick={() => { onChange(null); input.current?.focus(); }} className="rounded px-1.5 py-1 text-xs text-mute hover:text-ivory">
+                Remove<span className="sr-only"> {label}</span>
+              </button>
+            </span>
+          </div>
+        </div>
+      ) : (
+        <label htmlFor={id}
+          className={`flex aspect-[3/2] cursor-pointer flex-col items-center justify-center gap-2 rounded-[var(--radius-ctl)] border border-dashed bg-ink-2 px-3 text-center transition-colors hover:border-mute hover:bg-ink-3 peer-focus-visible:border-gold peer-focus-visible:bg-ink-3 ${
+            error ? "border-danger/70" : "border-line-strong"
+          }`}>
+          <ImageIcon className="size-5 text-mute" />
+          <span className="text-sm text-ivory">{label}</span>
+          <span className="text-xs text-mute">Add photo</span>
+        </label>
+      )}
       {error && <FieldError id={`${id}-error`}>{error}</FieldError>}
     </div>
   );

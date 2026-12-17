@@ -4,7 +4,7 @@ import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { ApplicationForm } from "./ApplicationForm";
 import { getPublicSettings } from "@/lib/public-data";
-import amgDesert from "../../../public/images/photo/apply-amg-desert.jpg";
+import sf90 from "../../../public/images/photo/hero-sf90.jpg";
 
 export const metadata: Metadata = {
   title: "Apply for membership",
@@ -16,7 +16,8 @@ export const dynamic = "force-dynamic";
 const FACTS = [
   { k: "Membership", v: "Complimentary" },
   { k: "Review", v: "Every application is read individually" },
-  { k: "Takes", v: "About three minutes, in three steps" },
+  { k: "Takes", v: "About five minutes, in three steps" },
+  { k: "Have ready", v: "Photos of your car, Mulkiya and driving licence" },
 ];
 
 export default async function ApplyPage() {
@@ -27,7 +28,7 @@ export default async function ApplyPage() {
       <main id="main" className="lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         {/* Desktop: editorial introduction beside the form. Mobile: the form comes first, with a short line of context. */}
         <aside aria-label="About membership" className="relative isolate hidden overflow-hidden lg:sticky lg:top-0 lg:block lg:h-dvh">
-          <Image src={amgDesert} alt="" priority placeholder="blur" fill sizes="42vw" className="hero-image -z-10 object-cover object-[35%_60%]" />
+          <Image src={sf90} alt="" priority placeholder="blur" fill sizes="42vw" className="hero-image -z-10 object-cover object-[50%_55%]" />
           <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/40 to-ink/50" />
           <div className="flex h-full flex-col justify-end px-12 pb-14 pt-28">
             <span aria-hidden="true" className="h-px w-10 bg-gold" />

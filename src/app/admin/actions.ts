@@ -12,7 +12,8 @@ import {
   infoRequestedEmail,
 } from "@/lib/email/templates";
 import { fromDubaiLocalInput } from "@/lib/format";
-import { normalizeInstagram, normalizePhone } from "@/lib/validation";
+import { DOCUMENTS, normalizeInstagram, normalizePhone } from "@/lib/validation";
+import { isCountryCode } from "@/lib/countries";
 import { GALLERY_MAX } from "@/lib/public-data";
 import { EVENT_CATEGORIES } from "@/lib/events";
 
@@ -119,11 +120,11 @@ export async function deleteApplication(_prev: ActionResult | null, fd: FormData
   if (!ctx.ok) return { ok: false, error: ctx.error };
   const id = uuid.safeParse(fd.get("id"));
   if (!id.success) return { ok: false, error: "Invalid request." };
-  const { data: app } = await ctx.supabase.from("applications").select("photo_path, reference").eq("id", id.data).single();
+  const { data: app } = await ctx.supabase.from("applications").select(`reference, ${FILE_COLUMNS.join(", ")}`).eq("id", id.data).single<FileRow & { reference: string }>();
   if (!app) return { ok: false, error: "Application not found." };
   const { error } = await ctx.supabase.from("applications").delete().eq("id", id.data);
   if (error) return { ok: false, error: "The application could not be deleted." };
-  await ctx.supabase.storage.from("application-photos").remove([app.photo_path]);
+  await ctx.supabase.storage.from("application-photos").remove(filesOf(app));
   await audit(ctx, "application.deleted", "application", id.data, { reference: app.reference });
   revalidatePath("/admin", "layout");
   redirect("/admin/applications?deleted=1");
@@ -140,7 +141,8 @@ const memberSchema = z.object({
   vehicle_type: z.enum(["car", "motorcycle"]),
   manufacturer: z.string().trim().min(1).max(60),
   model: z.string().trim().min(1).max(80),
-  model_year: z.coerce.number().int().min(1950).max(2100),
+  model_year: z.coerce.number().int().min(1900).max(2100),
+  nationality: z.string().transform((v) => v || null).pipe(z.string().refine(isCountryCode, "Unknown nationality").nullable()),
   status: z.enum(["active", "inactive"]),
   notes: z.string().trim().max(4000).transform((v) => v || null),
 });
@@ -372,9 +374,10 @@ export async function purgeOldApplications(_prev: ActionResult | null, fd: FormD
   cutoff.setMonth(cutoff.getMonth() - months.data);
   const { data: old, error } = await ctx.supabase
     .from("applications")
-    .select("id, photo_path")
+    .select(`id, ${FILE_COLUMNS.join(", ")}`)
     .eq("status", "rejected")
-    .lt("decided_at", cutoff.toISOString());
+    .lt("decided_at", cutoff.toISOString())
+    .returns<(FileRow & { id: string })[]>();
   if (error) return { ok: false, error: "Could not look up old applications." };
 
   // Abandoned uploads: photos uploaded more than a day ago that never became an application.
@@ -383,8 +386,13 @@ export async function purgeOldApplications(_prev: ActionResult | null, fd: FormD
   const dayAgo = Date.now() - 24 * 3600 * 1000;
   const stale = (incoming ?? []).filter((f) => f.created_at && new Date(f.created_at).getTime() < dayAgo).map((f) => `incoming/${f.name}`);
   if (stale.length) {
-    const { data: used } = await ctx.supabase.from("applications").select("photo_path").in("photo_path", stale);
-    const usedSet = new Set((used ?? []).map((u) => u.photo_path));
+    // A file is in use if ANY application column points at it (main photo or a document).
+    const usedSet = new Set<string>();
+    for (const col of FILE_COLUMNS) {
+      const { data: used, error: usedError } = await ctx.supabase.from("applications").select(col).in(col, stale);
+      if (usedError) return { ok: false, error: "Could not check uploads. Nothing was deleted." };
+      for (const u of (used ?? []) as unknown as Record<string, string>[]) usedSet.add(u[col]);
+    }
     const remove = stale.filter((p) => !usedSet.has(p));
     if (remove.length) {
       await ctx.supabase.storage.from("application-photos").remove(remove);
@@ -395,11 +403,43 @@ export async function purgeOldApplications(_prev: ActionResult | null, fd: FormD
   if (old?.length) {
     const { error: delError } = await ctx.supabase.from("applications").delete().in("id", old.map((a) => a.id));
     if (delError) return { ok: false, error: "Could not delete old applications." };
-    await ctx.supabase.storage.from("application-photos").remove(old.map((a) => a.photo_path));
+    await ctx.supabase.storage.from("application-photos").remove(old.flatMap(filesOf));
   }
   await audit(ctx, "retention.purge", "application", null, { count: old?.length ?? 0, orphans, months: months.data });
   revalidatePath("/admin", "layout");
   const n = old?.length ?? 0;
   if (!n && !orphans) return { ok: true, message: "Nothing to delete." };
   return { ok: true, message: `Deleted ${n} rejected application${n === 1 ? "" : "s"} and ${orphans} abandoned upload${orphans === 1 ? "" : "s"}.` };
+}
+
+/** Every applications column that points at a private file in application-photos. */
+const FILE_COLUMNS = ["photo_path", ...DOCUMENTS.map((d) => d.column)] as const;
+type FileRow = Partial<Record<(typeof FILE_COLUMNS)[number], string | null>>;
+const filesOf = (row: FileRow) => FILE_COLUMNS.map((c) => row[c]).filter((p): p is string => !!p);
+
+/** Replace the attendance list of one event with the members ticked in the form. */
+export async function saveAttendance(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  const ctx = await adminActionContext();
+  if (!ctx.ok) return { ok: false, error: ctx.error };
+  const eventId = uuid.safeParse(fd.get("event_id"));
+  const members = z.array(z.uuid()).max(5000).safeParse(fd.getAll("member"));
+  if (!eventId.success || !members.success) return { ok: false, error: "Invalid request." };
+  const ids = [...new Set(members.data)];
+  const { data: current, error: readError } = await ctx.supabase.from("event_attendance").select("member_id").eq("event_id", eventId.data);
+  if (readError) return { ok: false, error: "Attendance could not be loaded." };
+  const before = new Set((current ?? []).map((r) => r.member_id as string));
+  const add = ids.filter((m) => !before.has(m));
+  const remove = [...before].filter((m) => !ids.includes(m));
+  if (add.length) {
+    const { error } = await ctx.supabase.from("event_attendance").insert(add.map((member_id) => ({ event_id: eventId.data, member_id })));
+    if (error) return { ok: false, error: "Attendance could not be saved." };
+  }
+  if (remove.length) {
+    const { error } = await ctx.supabase.from("event_attendance").delete().eq("event_id", eventId.data).in("member_id", remove);
+    if (error) return { ok: false, error: "Attendance could not be saved." };
+  }
+  await audit(ctx, "event.attendance", "event", eventId.data, { attended: ids.length, added: add.length, removed: remove.length });
+  revalidatePath(`/admin/events/${eventId.data}`);
+  revalidatePath("/admin/stats");
+  return { ok: true, message: `Attendance saved: ${ids.length} ${ids.length === 1 ? "member" : "members"}.` };
 }

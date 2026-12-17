@@ -152,7 +152,7 @@ test("draft events stay private; published events appear on the website", async 
   await page.goto(`/admin/events/${ev!.id}`);
   await page.getByLabel("Published on the website").check();
   await page.getByLabel("Feature first on the homepage").check();
-  await page.getByRole("button", { name: /Save/ }).click();
+  await page.getByRole("button", { name: "Save event" }).click();
   await expect(page.getByText(/saved|updated/i).first()).toBeVisible();
 
   await page.goto("/events");
@@ -179,4 +179,61 @@ test("dashboard lists vehicles that need review", async ({ page }) => {
   await expect(page).toHaveURL(/review=1/);
   await expect(page.getByText("E2E Classic Owner").first()).toBeVisible();
   await expect(page.getByText("Other / classic").first()).toBeVisible();
+});
+
+test("application shows nationality and the private verification photos", async ({ page }) => {
+  const db = service();
+  const img = readFileSync(path.join(__dirname, "fixtures/car.jpg"));
+  const cols = ["car_front_path", "car_rear_path", "mulkiya_front_path", "mulkiya_back_path", "licence_front_path", "licence_back_path"];
+  const docs: Record<string, string> = {};
+  for (const c of cols) {
+    docs[c] = `incoming/${randomUUID()}.jpg`;
+    await db.storage.from("application-photos").upload(docs[c], img, { contentType: "image/jpeg" });
+  }
+  const app = await seedApplication("E2E Documents Person");
+  await db.from("applications").update({ nationality: "LB", ...docs }).eq("id", app.id);
+  await login(page);
+  await page.goto(`/admin/applications/${app.id}`);
+  await expect(page.getByText("Lebanon")).toBeVisible();
+  const panel = page.getByRole("region", { name: "Verification photos" });
+  for (const label of ["Car, front", "Car, rear", "Mulkiya, front", "Mulkiya, back", "Driving licence, front", "Driving licence, back"]) {
+    await expect(panel.getByRole("img", { name: new RegExp(`^${label}, E2E Documents Person$`) })).toBeVisible();
+  }
+  // Signed links only: the bucket stays private.
+  const { data } = await anon().storage.from("application-photos").download(docs.mulkiya_front_path);
+  expect(data).toBeNull();
+});
+
+test("attendance is recorded per event and feeds the member record and Stats", async ({ page }) => {
+  const db = service();
+  await db.from("events").delete().like("title", "E2E%");
+  const email = `e2e-admin-${randomUUID().slice(0, 8)}@example.com`;
+  const { data: member } = await db.from("members").insert({
+    full_name: "E2E Regular Driver", instagram: "e2e_" + randomUUID().slice(0, 6), email, whatsapp: "+971500000000",
+    vehicle_type: "car", manufacturer: "Porsche", model: "911 GT3", model_year: 2023, nationality: "AE", status: "active",
+  }).select("id").single();
+  const { data: ev } = await db.from("events").insert({
+    title: "E2E Past Drive", starts_at: new Date(Date.now() - 7 * 86400_000).toISOString(), status: "completed", visibility: "public", published: true, capacity: 30,
+  }).select("id").single();
+
+  await login(page);
+  await page.goto(`/admin/events/${ev!.id}`);
+  const attendance = page.getByRole("region", { name: "Attendance" });
+  await attendance.getByLabel("Search members").fill("E2E Regular");
+  await attendance.getByRole("checkbox").first().check();
+  await attendance.getByRole("button", { name: "Save attendance" }).click();
+  await expect(page.getByText(/Attendance saved: 1 member/)).toBeVisible();
+  const { count } = await db.from("event_attendance").select("member_id", { count: "exact", head: true }).eq("event_id", ev!.id);
+  expect(count).toBe(1);
+
+  await page.goto(`/admin/members/${member!.id}`);
+  await expect(page.getByRole("link", { name: /E2E Past Drive/ })).toBeVisible();
+
+  await page.goto("/admin/stats");
+  await expect(page.getByRole("heading", { name: "Stats", level: 1 })).toBeVisible();
+  await expect(page.getByRole("listitem", { name: /^E2E Past Drive: 1 member of 30/ })).toBeVisible();
+  await expect(page.getByRole("listitem", { name: /^1 event: [1-9]\d* members?/ })).toBeVisible();
+  await expect(page.getByRole("img", { name: /^members: .*United Arab Emirates/ })).toBeVisible();
+
+  await db.from("events").delete().eq("id", ev!.id);
 });

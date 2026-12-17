@@ -1,6 +1,6 @@
 "use client";
 import { Combobox as HCombobox, ComboboxButton, ComboboxInput, ComboboxOption, ComboboxOptions } from "@headlessui/react";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { CheckIcon, ChevronDown } from "@/components/ui/Icons";
 import { controlClass } from "@/components/ui/Field";
 
@@ -24,6 +24,7 @@ export function Combobox({
   describedBy,
   emptyText = "No matches.",
   inputMode,
+  icon,
 }: {
   id: string;
   name?: string;
@@ -37,6 +38,8 @@ export function Combobox({
   describedBy?: string;
   emptyText?: string;
   inputMode?: "text" | "numeric";
+  /** Optional decoration per option (e.g. a flag), also shown inside the input for the selection. */
+  icon?: (value: string) => ReactNode;
 }) {
   const [query, setQuery] = useState("");
   const all = useMemo(() => [...options, ...pinned], [options, pinned]);
@@ -58,9 +61,12 @@ export function Combobox({
   return (
     <HCombobox value={selected} by="value" onChange={(o: ComboOption | null) => onChange(o?.value ?? "")} onClose={() => setQuery("")} disabled={disabled} immediate name={name}>
       <div className="relative">
+        {icon && selected && !query && (
+          <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-4 flex items-center">{icon(selected.value)}</span>
+        )}
         <ComboboxInput
           id={id}
-          className={`${controlClass} pr-11`}
+          className={`${controlClass} pr-11 ${icon && selected && !query ? "pl-12" : ""}`}
           displayValue={(o: ComboOption | null) => o?.label ?? ""}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={placeholder}
@@ -82,7 +88,10 @@ export function Combobox({
       >
         {filtered.map((o) => (
           <ComboboxOption key={o.value} value={o} className={optionClass}>
-            <span className="truncate">{o.label}</span>
+            <span className="flex min-w-0 items-center gap-3">
+              {icon && <span aria-hidden="true" className="flex shrink-0">{icon(o.value)}</span>}
+              <span className="truncate">{o.label}</span>
+            </span>
             <CheckIcon className="size-4 text-gold opacity-0 group-data-[selected]:opacity-100" />
           </ComboboxOption>
         ))}

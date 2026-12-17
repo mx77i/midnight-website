@@ -3,11 +3,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ComponentType } from "react";
 import { Logo } from "@/components/Logo";
-import { CalendarIcon, CloseIcon, ExternalIcon, HandshakeIcon, DashboardIcon, ImageIcon, InboxIcon, LogoutIcon, MenuIcon, SettingsIcon, UsersIcon } from "@/components/ui/Icons";
+import { CalendarIcon, ChartIcon, CloseIcon, ExternalIcon, HandshakeIcon, DashboardIcon, ImageIcon, InboxIcon, LogoutIcon, MenuIcon, SettingsIcon, UsersIcon } from "@/components/ui/Icons";
 import { signOut } from "@/app/admin/actions";
 
 const ITEMS: { href: string; label: string; icon: ComponentType<{ className?: string }>; exact?: boolean }[] = [
   { href: "/admin", label: "Dashboard", icon: DashboardIcon, exact: true },
+  { href: "/admin/stats", label: "Stats", icon: ChartIcon },
   { href: "/admin/applications", label: "Applications", icon: InboxIcon },
   { href: "/admin/members", label: "Members", icon: UsersIcon },
   { href: "/admin/events", label: "Events", icon: CalendarIcon },

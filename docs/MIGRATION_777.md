@@ -139,3 +139,44 @@ check and the transaction leaves everything as it was.
 - Supabase project name/ref, Vercel project, repository name, domain.
 - Supabase Auth email templates and sender name: these live in the dashboard (Authentication → Emails) and still say
   whatever they said before. Update them by hand if they mention MIDNIGHT.
+
+---
+
+# Second migration: nationality, verification photos, event attendance
+
+Migration file: [`supabase/migrations/20261217150000_documents_attendance.sql`](../supabase/migrations/20261217150000_documents_attendance.sql)
+
+Additive, like the first. Nothing is dropped, renamed or deleted.
+
+| Change | Effect on existing data |
+|---|---|
+| `applications.nationality` (ISO code) and six private image paths: `car_front_path`, `car_rear_path`, `mulkiya_front_path`, `mulkiya_back_path`, `licence_front_path`, `licence_back_path` | All nullable. Existing applications get `null` and the admin shows "Not provided". New applications must include all of them (enforced and verified by the server). |
+| `members.nationality` | Nullable. Filled on approval from the application, editable on the member page. |
+| `decide_application()` | Same as before, plus it copies `nationality` into the member record. |
+| New table `event_attendance (event_id, member_id)` | Admin-only (RLS: `is_admin()`), no anon access. Rows are removed automatically if the event or member is deleted. |
+
+The document images go into the existing **private** `application-photos` bucket under `incoming/`, through the same
+one-time signed upload URLs as the vehicle photo, and are checked byte-by-byte on the server. They are visible only
+to signed-in administrators through 10-minute signed links. Deleting an application, and the 12-month retention
+purge, remove them too; the abandoned-upload cleanup now treats a file as in use if any of the seven columns points
+at it. The upload rate limit rose from 8 to 40 per hour per connection, because each application now uploads 7 images.
+
+## Rollback (second migration)
+
+Option A (code-only) works here too: the previous code ignores the new columns and table. Option B:
+
+```sql
+begin;
+-- Restore decide_application() exactly as in 20261216000000_init.sql (without nationality), then:
+drop table if exists public.event_attendance;
+alter table public.members drop column if exists nationality;
+alter table public.applications
+  drop column if exists licence_back_path, drop column if exists licence_front_path,
+  drop column if exists mulkiya_back_path, drop column if exists mulkiya_front_path,
+  drop column if exists car_rear_path, drop column if exists car_front_path,
+  drop column if exists nationality;
+commit;
+```
+
+This drops attendance records, nationalities and the links to document images (the image files stay in storage
+until removed). Export them first if they matter.

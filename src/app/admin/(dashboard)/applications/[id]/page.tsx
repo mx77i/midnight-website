@@ -3,6 +3,9 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
 import { signedPhotoUrls } from "@/lib/admin-data";
+import { DOCUMENTS } from "@/lib/validation";
+import { countryName } from "@/lib/countries";
+import { Flag } from "@/components/ui/Flag";
 import { formatDateTime, instagramUrl, whatsappUrl } from "@/lib/format";
 import { StatusBadge } from "@/components/admin/StatusBadge";
 import { PrivatePhoto } from "@/components/admin/PrivatePhoto";
@@ -22,7 +25,7 @@ export default async function ApplicationDetail({ params }: PageProps<"/admin/ap
   const { data: a } = await supabase.from("applications").select("*").eq("id", id).maybeSingle();
   if (!a) notFound();
   const [photos, { data: history }, { data: member }] = await Promise.all([
-    signedPhotoUrls(supabase, [a.photo_path]),
+    signedPhotoUrls(supabase, [a.photo_path, ...DOCUMENTS.map((d) => a[d.column] as string | null).filter((p): p is string => !!p)]),
     supabase.from("admin_audit_log").select("action, created_at").eq("entity", "application").eq("entity_id", id).order("created_at", { ascending: false }).limit(20),
     supabase.from("members").select("id").eq("application_id", id).maybeSingle(),
   ]);
@@ -36,6 +39,7 @@ export default async function ApplicationDetail({ params }: PageProps<"/admin/ap
     ["Instagram", <a key="ig" href={instagramUrl(a.instagram)} target="_blank" rel="noopener noreferrer" className={link}>@{a.instagram} <ArrowUpRight /></a>],
     ["Email", <a key="em" href={`mailto:${a.email}`} className={`break-all ${link}`}>{a.email}</a>],
     ["WhatsApp", <a key="wa" href={whatsappUrl(a.whatsapp)} target="_blank" rel="noopener noreferrer" className={`tabular-nums ${link}`}>{a.whatsapp} <ArrowUpRight /></a>],
+    ["Nationality", a.nationality ? <span className="inline-flex items-center gap-2"><Flag code={a.nationality} />{countryName(a.nationality)}</span> : <span className="text-faint">Not given (applied before this was asked)</span>],
     ["Heard about us", a.referral_source || <span className="text-faint">Not given</span>],
   ];
   const vehicle: [string, React.ReactNode][] = [
@@ -87,6 +91,36 @@ export default async function ApplicationDetail({ params }: PageProps<"/admin/ap
               </p>
               {photo && <a href={photo} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm text-mute hover:text-ivory">Open original <ArrowUpRight /></a>}
             </div>
+          </Panel>
+
+          <Panel aria-labelledby="h-docs" className="max-lg:order-3">
+            <PanelHeader id="h-docs" title="Verification photos" description="Private. Links expire after 10 minutes; reload the page for fresh ones." />
+            {DOCUMENTS.some((d) => a[d.column]) ? (
+              <ul className="grid grid-cols-2 gap-3 p-5 sm:grid-cols-3 sm:p-6">
+                {DOCUMENTS.map((d) => {
+                  const src = a[d.column] ? photos.get(a[d.column] as string) ?? null : null;
+                  return (
+                    <li key={d.key}>
+                      <figure className="overflow-hidden rounded-[var(--radius-ctl)] border border-line">
+                        {src ? (
+                          <a href={src} target="_blank" rel="noopener noreferrer" className="block">
+                            <PrivatePhoto src={src} alt={`${d.label}, ${a.full_name}`} compact className="aspect-[3/2] w-full bg-ink-3" />
+                          </a>
+                        ) : (
+                          <span className="flex aspect-[3/2] items-center justify-center bg-ink-3 text-xs text-faint">Not provided</span>
+                        )}
+                        <figcaption className="flex items-center justify-between gap-2 px-3 py-2 text-xs text-mute">
+                          {d.label}
+                          {src && <ArrowUpRight />}
+                        </figcaption>
+                      </figure>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <p className="px-5 py-5 text-sm text-mute sm:px-6">This application was sent before verification photos were required.</p>
+            )}
           </Panel>
 
           <div className="grid gap-6 max-lg:order-3 2xl:grid-cols-2 2xl:items-start">

@@ -8,10 +8,20 @@ const base = {
   instagram: "@Test.Person",
   email: "TEST@example.com ",
   whatsapp: "+971 50 123 4567",
+  nationality: "AE",
   manufacturer: "Porsche",
   model: "911 GT3",
   modelYear: 2023,
   photoPath: "incoming/6f1c3c3e-6a7b-4d8e-9f00-1a2b3c4d5e6f.jpg",
+  documents: {
+    carFront: "incoming/00000000-0000-4000-8000-000000000001.jpg",
+    carRear: "incoming/00000000-0000-4000-8000-000000000002.jpg",
+    mulkiyaFront: "incoming/00000000-0000-4000-8000-000000000003.png",
+    mulkiyaBack: "incoming/00000000-0000-4000-8000-000000000004.png",
+    licenceFront: "incoming/00000000-0000-4000-8000-000000000005.heic",
+    licenceBack: "incoming/00000000-0000-4000-8000-000000000006.jpg",
+  },
+  referralSource: "Instagram",
   acceptRules: true,
   acceptPrivacy: true,
   marketingOptIn: false,
@@ -104,5 +114,26 @@ describe("catalogue", () => {
   it("only lists catalogue models as listed", () => {
     expect(isListedVehicle("Porsche", "911 GT3")).toBe(true);
     expect(isListedVehicle("Porsche", "Mustang")).toBe(false);
+  });
+});
+
+describe("nationality, documents and referral", () => {
+  it("requires a known nationality code", () => {
+    expect(applicationSchema.safeParse({ ...base, nationality: "" }).success).toBe(false);
+    expect(applicationSchema.safeParse({ ...base, nationality: "ZZ" }).success).toBe(false);
+    expect(applicationSchema.safeParse({ ...base, nationality: "GB" }).success).toBe(true);
+  });
+  it("requires all six verification photos, each a separate upload", () => {
+    const { licenceBack: _drop, ...five } = base.documents;
+    void _drop;
+    expect(applicationSchema.safeParse({ ...base, documents: five }).success).toBe(false);
+    const reused = { ...base.documents, carRear: base.documents.carFront };
+    expect(applicationSchema.safeParse({ ...base, documents: reused }).success).toBe(false);
+    const fakePath = { ...base.documents, mulkiyaFront: "elsewhere/../secret.jpg" };
+    expect(applicationSchema.safeParse({ ...base, documents: fakePath }).success).toBe(false);
+  });
+  it("requires how the applicant heard about the club", () => {
+    expect(applicationSchema.safeParse({ ...base, referralSource: "" }).success).toBe(false);
+    expect(applicationSchema.safeParse({ ...base, referralSource: undefined }).success).toBe(false);
   });
 });

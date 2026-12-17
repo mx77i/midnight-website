@@ -12,7 +12,8 @@ export function clientHash(headers: Headers): string {
 }
 
 export const LIMITS = {
-  upload: { max: 8, windowMinutes: 60 },
+  // Each application uploads 7 images; leave room for replacing a few and one retry.
+  upload: { max: 40, windowMinutes: 60 },
   application: { max: 3, windowMinutes: 60 },
 } as const;
 
