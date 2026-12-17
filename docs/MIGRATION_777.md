@@ -146,6 +146,11 @@ check and the transaction leaves everything as it was.
 
 Migration file: [`supabase/migrations/20261217150000_documents_attendance.sql`](../supabase/migrations/20261217150000_documents_attendance.sql)
 
+**Status: applied to production on 17 Dec 2026, 17:02 UTC**, with the owner's approval, recorded there as version
+`20261217170208 documents_attendance`. Checked afterwards: both existing applications unchanged (new columns `null`),
+`event_attendance` exists with RLS on and no anon access, `decide_application` copies nationality, 1 admin, 2 stored files.
+Before any `supabase db push`, also run `npx supabase migration repair --status applied 20261217150000`.
+
 Additive, like the first. Nothing is dropped, renamed or deleted.
 
 | Change | Effect on existing data |

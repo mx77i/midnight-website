@@ -101,12 +101,34 @@ describe("applicationSchema", () => {
 });
 
 describe("catalogue", () => {
-  it("lists exactly the approved manufacturers", () => {
-    expect(MANUFACTURERS).toHaveLength(30);
-    // Order is exactly as approved in the brief (it places KTM before Koenigsegg).
-    expect(MANUFACTURERS[0]).toBe("Abarth");
-    expect(MANUFACTURERS.at(-1)).toBe("Zenvo");
-    expect(MANUFACTURERS).not.toContain("Nissan");
+  it("lists exactly the approved manufacturers, in the approved order", () => {
+    expect(MANUFACTURERS).toEqual([
+      "Alfa Romeo", "Aston Martin", "Audi", "Bentley", "BMW", "Brabus", "Bugatti", "Dallara", "De Tomaso", "Ferrari",
+      "Ford", "Gordon Murray Automotive", "KTM", "Koenigsegg", "Lamborghini", "Maserati", "McLaren", "Mercedes-AMG",
+      "Pagani", "Pininfarina", "Porsche", "Rimac", "RUF Automobile", "W Motors", "Zenvo",
+    ]);
+    for (const removed of ["Abarth", "Jaguar", "Land Rover", "Lotus", "Maybach", "Rolls-Royce", "Nissan"]) {
+      expect(MANUFACTURERS).not.toContain(removed);
+    }
+  });
+  it("lists exactly the approved models, with no extra trims", () => {
+    expect(MODELS.BMW).toEqual(["M2 CS", "M3 CS", "M4 CS", "M4 CSL", "M4 GTS", "M5 CS"]);
+    expect(MODELS.Audi).toEqual(["R8", "RS e-tron GT"]);
+    expect(MODELS.Ford).toEqual(["GT"]);
+    expect(MODELS.Maserati).toEqual(["MC12", "MC20"]);
+    expect(MODELS["Mercedes-AMG"]).toEqual(["GT 63 S E Performance", "GT Black Series", "GT R", "GT R Pro", "AMG ONE"]);
+    expect(MODELS.Ferrari).toHaveLength(16);
+    expect(MODELS.McLaren).toHaveLength(12);
+    expect(MODELS.Porsche).toHaveLength(11);
+    expect(Object.values(MODELS).flat()).toHaveLength(109);
+  });
+  it("rejects vehicles that were removed from the catalogue, but still takes them for manual review", () => {
+    expect(applicationSchema.safeParse({ ...base, manufacturer: "BMW", model: "M3" }).success).toBe(false);
+    expect(applicationSchema.safeParse({ ...base, manufacturer: "Abarth", model: "595" }).success).toBe(false);
+    const unlisted = applicationSchema.safeParse({ ...base, manufacturer: "BMW", model: UNLISTED, modelOther: "M3" });
+    expect(unlisted.success && resolveVehicle(unlisted.data)).toMatchObject({ manufacturer: "BMW", model: "M3", notListed: true });
+    const other = applicationSchema.safeParse({ ...base, manufacturer: OTHER, manufacturerOther: "Jaguar", model: "", modelOther: "F-Type R" });
+    expect(other.success && resolveVehicle(other.data)).toMatchObject({ manufacturer: "Jaguar", notListed: true, otherVehicle: true });
   });
   it("has a model list for every manufacturer", () => {
     for (const m of MANUFACTURERS) expect(MODELS[m].length).toBeGreaterThan(0);

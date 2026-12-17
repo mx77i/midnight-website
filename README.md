@@ -19,9 +19,9 @@ See also: [`docs/MIGRATION_777.md`](docs/MIGRATION_777.md) (database migration a
 
 ## Before launch
 
-1. **Apply the 777 database migration to production** after a backup (`docs/MIGRATION_777.md`). Until then, new applications cannot be saved by this version.
+1. Both 777 database migrations are applied to production (`docs/MIGRATION_777.md`). Merge and deploy this branch so the live site uses them.
 2. Real 777 Car Club photography (hero + gallery). Current imagery is licensed Unsplash preview photography (`public/images/photo/CREDITS.md`); the gallery switches to your uploads automatically.
-3. Approve the model catalogue in `src/lib/vehicles.ts` (manufacturers are final: 30 approved plus "Other / classic vehicle"; models are provisional).
+3. The vehicle catalogue in `src/lib/vehicles.ts` is the approved one (25 manufacturers, 109 models, plus "Other / classic vehicle" and "My model isn't listed" for manual review).
 4. A vector (SVG) master of the 777 Car Club logo. Current files are transparent PNGs made from `brand-masters/777_Car_Club-original.png`.
 5. Your real Instagram URL and contact email (Admin → Settings), Resend sender name, and Supabase Auth email templates.
 6. Legal review of `/privacy` and `/rules`.
@@ -121,4 +121,4 @@ tests/                   unit (Vitest) and end-to-end (Playwright + axe)
 brand-masters/           original supplied logo files (untouched)
 ```
 
-Edit the vehicle catalogue in `src/lib/vehicles.ts` (one central file: 30 approved manufacturers, provisional models per manufacturer). Unlisted models and "Other / classic vehicle" entries are accepted and flagged for manual review.
+Edit the vehicle catalogue in `src/lib/vehicles.ts` (one central file: the approved 25 manufacturers and their exact models; change it only with approval). Unlisted models and "Other / classic vehicle" entries are accepted and flagged for manual review.

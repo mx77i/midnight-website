@@ -36,7 +36,9 @@ read-only queries were run against the live Supabase project.
 | Step 1 blocks with clear errors (name, email, phone with country code); focus moves to the first error | Pass |
 | UAE local mobile `050 555 0101` / `055 …` stored as `+97150…` / `+97155…`; UK number kept | Pass |
 | Back keeps everything entered | Pass |
-| Manufacturer list: exactly 30 approved + "Other / classic vehicle" (31 options); "Nissan" shows the not-in-list hint | Pass |
+| Manufacturer list: exactly the 25 approved + "Other / classic vehicle" (26 options); "Nissan" shows the not-in-list hint | Pass |
+| Approved catalogue (17 Dec): exact models per make (unit test checks the full list of makes, 109 models, and sample model lists); removed vehicles such as BMW "M3" or Abarth are rejected by the server but still accepted through the manual-review options | Pass |
+| Dropdowns on desktop (1440 wide) and mobile (iPhone 13): makes list, Lamborghini and BMW model lists, model resets when the make changes | Pass |
 | Model list depends on manufacturer and resets when manufacturer changes | Pass |
 | Complete application: reference `777-YYYY-XXXXXX`, row stored as pending, photo stored privately under `incoming/` | Pass (desktop and mobile) |
 | Same email while under review is refused with a clear message, data kept | Pass |

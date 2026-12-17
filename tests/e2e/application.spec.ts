@@ -33,7 +33,7 @@ async function addDocuments(page: Page) {
 
 async function step2(page: Page, opts: { photo?: string } = {}) {
   await pick(page, "Manufacturer", "bm", "BMW");
-  await pick(page, "Model", "m3", "M3");
+  await pick(page, "Model", "m3", "M3 CS");
   await pick(page, "Model year", "2022", "2022");
   await page.locator('input[name="photo"]').setInputFiles(opts.photo ?? PHOTO);
   await addDocuments(page);
@@ -95,7 +95,7 @@ test("manufacturer list is the approved one, models depend on it and reset when 
   await step1(page, "e2e-catalogue@example.com");
   const make = combo(page, "Manufacturer");
   await make.click();
-  await expect(page.getByRole("option")).toHaveCount(31); // 30 approved + Other / classic vehicle
+  await expect(page.getByRole("option")).toHaveCount(26); // 25 approved + Other / classic vehicle
   await expect(page.getByRole("option", { name: "Other / classic vehicle" })).toBeVisible();
   await make.fill("nissan");
   await expect(page.getByText(/Not in the list/)).toBeVisible();
@@ -115,7 +115,7 @@ test("a complete application is accepted, stored privately, and duplicates are b
   const email = `e2e-${Date.now()}@example.com`;
   await page.goto("/apply");
   await fill(page, email);
-  await expect(page.getByText("2022 BMW M3")).toBeVisible();
+  await expect(page.getByText("2022 BMW M3 CS")).toBeVisible();
   await page.waitForTimeout(3100); // anti-bot minimum fill time
   await page.getByRole("button", { name: "Submit application" }).click();
   await expect(page.getByRole("heading", { name: "Application received." })).toBeVisible({ timeout: 20_000 });
@@ -127,7 +127,7 @@ test("a complete application is accepted, stored privately, and duplicates are b
   expect(row.instagram).toBe("e2e.applicant");
   expect(row.whatsapp).toBe("+971505550101");
   expect(row.manufacturer).toBe("BMW");
-  expect(row.model).toBe("M3");
+  expect(row.model).toBe("M3 CS");
   expect(row.model_not_listed).toBe(false);
   expect(row.other_vehicle).toBe(false);
   expect(row.photo_path).toMatch(/^incoming\/.+\.jpg$/);
@@ -233,7 +233,7 @@ test("the API rejects applications without the verification photos or nationalit
   const res = await request.post("/api/apply", {
     data: {
       submissionKey: crypto.randomUUID(), startedAt: Date.now() - 10_000, fullName: "No Docs", instagram: "nodocs", email: "e2e-nodocs@example.com",
-      whatsapp: "+971500000000", manufacturer: "BMW", model: "M3", modelYear: 2024, photoPath: `incoming/${crypto.randomUUID()}.jpg`,
+      whatsapp: "+971500000000", manufacturer: "BMW", model: "M3 CS", modelYear: 2024, photoPath: `incoming/${crypto.randomUUID()}.jpg`,
       referralSource: "Instagram", acceptRules: true, acceptPrivacy: true,
     },
   });

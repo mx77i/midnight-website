@@ -19,7 +19,7 @@ const photo = readFileSync(new URL("../tests/e2e/fixtures/car.jpg", import.meta.
 
 const people = [
   ["Sample Applicant One", "sample.one", "Porsche", "911 GT3", 2023, false, false, null],
-  ["Sample Applicant Two", "sample.two", "BMW", "M4", 2024, false, false, null],
+  ["Sample Applicant Two", "sample.two", "BMW", "M4 CS", 2024, false, false, null],
   ["Sample Applicant Three", "sample.three", "Ferrari", "296 GTB", 2024, false, false, null],
   ["Sample Applicant Four", "sample.four", "Mercedes-Benz", "300 SL Gullwing", 1955, true, true, "Sample classic: matching numbers, restored."],
   ["Sample Applicant Five", "sample.five", "Audi", "RS 6 GT", 2024, true, false, null],
